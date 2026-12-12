@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiffEq XR Lab</title>
+<meta name="claude:search" content="An interactive bilingual (Turkish and English) lab for differential equations and linear algebra, with a 3D scene that can also be entered in VR. Students predict, take readings, discover the law from their own data, solve the equation line by line and fit a parameter: Newton's law of cooling (coffee, ice cream, time of death), bacterial growth, radioactive decay and a café bill as a 3×3 linear system with planes. Includes an ODE code playground with Euler and RK4 and a teacher guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101317);--ink:light-dark(#16181b,#ecebe7);--mute:light-dark(#5a5f66,#a3a8ae);--line:light-dark(#e1dfda,#2c3138);--card:light-dark(#f3f1ec,#181c21);--deep:#0e2830;--deep2:#0a1d23;--lt:#eaf2f1;--hot:#ff5a36;--cold:#3fb6ff;--sun:#ffd23f;--hotk:light-dark(#c4381a,#ff7d5e);--coldk:light-dark(#0a67a3,#71cbff);--sunk:light-dark(#8a6a00,#ffd23f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{scroll-padding-top:16px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",ui-monospace,monospace}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}.btn.pri{background:var(--hot);border-color:var(--hot);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--deep);color:var(--lt);padding-bottom:12px}
+.hd{display:flex;gap:20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.hd h1{font-size:clamp(32px,5vw,52px);max-width:17ch}
+.hd p{max-width:64ch;color:#b6cdcc;margin:.7em 0 0}
+.lang{display:flex;border:1px solid #3c5e65;border-radius:12px;overflow:hidden;flex:none}
+.lang button{min-width:56px;min-height:44px;border:0;background:transparent;color:var(--lt);font-weight:800}
+.lang button[aria-pressed=true]{background:var(--lt);color:var(--deep)}
+.tabs{display:flex;gap:8px;margin-top:24px;padding-bottom:6px;scroll-snap-type:x proximity}
+.tabs button{flex:none;display:grid;grid-template-columns:auto auto;column-gap:9px;align-items:center;text-align:left;padding:8px 14px;min-height:54px;border-radius:12px;border:1px solid #2d5059;background:#12333c;color:var(--lt);scroll-snap-align:start}
+.tabs i{grid-row:span 2;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.tabs span{font-weight:800;font-size:15px}.tabs small{font-size:13px;color:#9dbbbb}
+.tabs button[aria-selected=true]{background:var(--lt);color:var(--deep);border-color:var(--lt)}
+.tabs button[aria-selected=true] small{color:#4b6b70}
+</style>
+<header class="band top">
+ <div class="wrap">
+  <div class="hd">
+   <div>
+    <h1 data-en="Differential equations in everyday life">Diferansiyel denklemler günlük hayatta</h1>
+    <p data-en="From a cooling cup of coffee to multiplying bacteria: predict, measure, model, solve, and then build your own app. 3D on any screen, immersive in a VR headset.">Soğuyan bir kahveden çoğalan bakterilere: tahmin et, ölç, modelle, çöz ve sonra kendi uygulamanı yap. Her ekranda 3B, VR gözlükte sürükleyici.</p>
+   </div>
+   <div class="lang" role="group" aria-label="Dil / Language"><button id="lang-tr" type="button" aria-pressed="true">TR</button><button id="lang-en" type="button" aria-pressed="false">EN</button></div>
+  </div>
+  <nav class="tabs scroll" id="tabs" role="tablist" aria-label="Modüller / Modules">
+   <button type="button" role="tab" data-m="coffee" style="--c:#c8553d"><i></i><span data-en="Coffee cooling">Kahve soğuyor</span><small data-en="Newton’s law of cooling">Newton soğuma yasası</small></button>
+   <button type="button" role="tab" data-m="icecream" style="--c:#f08cb0"><i></i><span data-en="Ice cream warming">Dondurma ısınıyor</span><small data-en="Newton, warming up">Newton, ısınma</small></button>
+   <button type="button" role="tab" data-m="forensic" style="--c:#ffd23f"><i></i><span data-en="Crime scene">Olay yeri</span><small data-en="Newton, time of death">Newton, ölüm saati</small></button>
+   <button type="button" role="tab" data-m="bacteria" style="--c:#6fd36b"><i></i><span data-en="Bacteria population">Bakteri popülasyonu</span><small data-en="Exponential growth">Üstel büyüme</small></button>
+   <button type="button" role="tab" data-m="decay" style="--c:#7dffa0"><i></i><span data-en="Radioactive decay">Radyoaktif bozunma</span><small data-en="Carbon-14 dating">C-14 ile yaş tayini</small></button>
+   <button type="button" role="tab" data-m="cafe" style="--c:#3fb6ff"><i></i><span data-en="Café bill">Kafe hesabı</span><small data-en="3×3 linear system">3×3 lineer sistem</small></button>
+  </nav>
+ </div>
+</header>
+
+<style>
+.lab{background:var(--deep);color:var(--lt);padding-top:10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;aspect-ratio:16/11;min-height:320px;max-height:72vh;width:100%;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#183f4a,#0b1c23);touch-action:pan-y;user-select:none}
+.view canvas{display:block;width:100%!important;height:100%!important}
+.view.no3d::after{content:attr(data-msg);position:absolute;inset:auto 16px 50% 16px;text-align:center;color:#b6cdcc}
+.hud{position:absolute;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tl{left:14px;top:12px;flex-direction:column;align-items:flex-start;gap:0;pointer-events:none;text-shadow:0 1px 8px #0009}
+.tl b{font-size:14px;color:#a8c6c6;font-weight:600}.tl strong{font-size:clamp(26px,4vw,40px);line-height:1.05}.tl span{font-size:15px;color:#d5e5e4}
+.tr{right:12px;top:12px}.bl{left:12px;right:12px;bottom:12px}
+.hud button,.hud select{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid #ffffff33;background:#0b1d23cc;color:var(--lt);font-weight:600;backdrop-filter:blur(4px)}
+.hud .go{background:var(--hot);border-color:var(--hot)}
+.hud button[aria-pressed=true]{background:var(--lt);color:var(--deep)}
+.hud svg{width:18px;height:18px;vertical-align:-3px;fill:currentColor}
+#hudMsg{left:50%;top:44%;transform:translateX(-50%);max-width:min(440px,86%);background:#0b1d23ee;border:1px solid #ffffff2a;border-radius:12px;padding:12px 16px;text-align:center;display:none}
+#hudMsg.on{display:block}
+.chartbox{background:var(--deep2);border-radius:16px;margin-top:12px;padding:12px 14px 6px}
+.chead{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;color:#a8c6c6;flex-wrap:wrap}
+.chead label{display:flex;gap:6px;align-items:center;min-height:36px}
+#chart{width:100%;height:240px;display:block;color:#cfe0df}
+#mat{color:var(--lt);font-size:clamp(16px,2.4vw,22px);padding:10px 0 12px;text-align:center}
+#mat p{font-size:15px;color:#b6cdcc;margin:.4em 0 0}
+svg text{font:13px Archivo,sans-serif;fill:currentColor}
+svg .gl{stroke:currentColor;stroke-opacity:.14}
+</style>
+<section class="band lab" id="lab" aria-label="Laboratuvar / Lab">
+ <div class="wrap grid">
+  <div class="stagecol">
+   <div class="view" id="view" data-msg="3B sahne yüklenemedi; adımlar ve grafikler yine de çalışır.">
+    <div class="hud tl"><b id="hudName"></b><strong id="hudVal"></strong><span id="hudT"></span></div>
+    <div class="hud tr"><button type="button" id="thermBtn" aria-pressed="true" data-en="Thermal">Termal</button><button type="button" id="vrBtn" aria-label="VR’ye gir / Enter VR">VR</button></div>
+    <div class="hud bl">
+     <button type="button" id="playBtn" class="go" aria-label="Oynat / Play"><svg viewBox="0 0 20 20"><path id="playIco" d="M5 3l12 7-12 7z"/></svg></button>
+     <button type="button" id="measBtn" data-en="Take a reading">Ölçüm al</button>
+     <button type="button" id="resetBtn" aria-label="Sıfırla / Reset"><svg viewBox="0 0 20 20"><path d="M10 3a7 7 0 1 1-6.6 4.7l1.9.6A5 5 0 1 0 10 5v3L5.5 4 10 0z"/></svg></button>
+     <select id="spd" aria-label="Hız / Speed"><option value="1" selected>×1</option><option value="2">×2</option><option value="4">×4</option><option value="8">×8</option></select>
+     <button type="button" id="opBtn" hidden data-en="Next row operation">Sonraki satır işlemi</button>
+    </div>
+    <div class="hud" id="hudMsg" role="status"></div>
+   </div>
+   <div class="chartbox">
+    <div class="chead"><span id="chartTitle"></span><label id="logWrap"><input type="checkbox" id="logY"> <span data-en="log scale">logaritmik ölçek</span></label></div>
+    <svg id="chart" role="img" aria-label="Grafik / Chart"></svg>
+    <div id="mat" hidden></div>
+   </div>
+  </div>
+
+<style>
+.lesson{background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(16px,2.4vw,26px);display:flex;flex-direction:column;gap:14px}
+@media(min-width:981px){.lesson{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.prog{display:flex;gap:4px;list-style:none;margin:0;padding:0}.prog li{flex:1}
+.prog button{width:100%;min-height:36px;border:0;border-radius:6px;background:var(--line);font-size:13px;font-weight:800;color:var(--mute)}
+.prog button.done{background:color-mix(in srgb,var(--hot) 28%,var(--line));color:var(--ink)}
+.prog button[aria-current=step]{background:var(--hot);color:#fff}
+.lesson h2{font-size:clamp(24px,3vw,32px)}.lesson h3{font-size:19px;margin-top:6px}
+.lesson p{margin:0}.kick{font-size:14px;color:var(--mute);font-weight:600}
+.story{font-size:17px}.q{background:var(--card);border-radius:12px;padding:14px 16px;font-weight:800;font-size:18px}
+.fld{font-weight:600;display:block}.lbl{font-weight:600}
+.lesson input[type=number],.lesson select,.lesson textarea,.pg select,.pg input{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.lesson input[type=number]{width:9em}.lesson textarea{width:100%;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--hot);min-height:40px}
+.shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shapes button{display:grid;gap:4px;justify-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px;font-weight:600}
+.shapes svg{width:100%;max-width:110px;height:auto}.shapes path{fill:none;stroke:var(--hotk);stroke-width:4;stroke-linecap:round}.shapes line{stroke:var(--mute);stroke-width:1.5}
+.shapes button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 2px var(--hot)}
+.opts{display:grid;gap:8px}.opts button{display:block;width:100%;text-align:left;padding:10px 14px;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.opts button.ok{border-color:var(--coldk);box-shadow:inset 0 0 0 2px var(--coldk)}.opts button.no{border-color:var(--hotk);opacity:.75}
+.fb{min-height:1.5em}.fb.ok{color:var(--coldk)}.fb.no{color:var(--hotk)}
+.deriv{margin:0;padding:0;list-style:none;counter-reset:d}.deriv li{padding:10px 0;border-top:1px solid var(--line)}
+.eq{overflow-x:auto;overflow-y:hidden;padding:2px 0}.why{color:var(--mute);font-size:15px}
+table.mt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.mt th,.mt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}.mt th{font-weight:600;color:var(--mute)}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--coldk)}
+.big{font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1.05}
+.bars{display:grid;gap:8px}.bars div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.bars i{display:block;height:14px;border-radius:7px;background:var(--c)}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
+.navrow span{font-size:14px;text-align:center}
+.link{border:0;background:none;padding:0;color:var(--coldk);text-decoration:underline;min-height:auto;font-size:15px}
+.tn{background:var(--card);border-radius:12px;padding:10px 14px;font-size:15px}.tn summary{cursor:pointer;font-weight:600;min-height:32px}
+.tn ul,.lesson ul{margin:.4em 0;padding-left:1.2em}
+.receipts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.receipts{grid-template-columns:minmax(0,1fr)}}
+.rc{background:#fffdf6;color:#222;border-radius:4px;padding:12px;font:14px/1.5 "JetBrains Mono",monospace;box-shadow:0 2px 0 #0002}
+.rc b{display:block;font:800 15px Archivo,sans-serif}.rc .tot{border-top:1px dashed #999;margin-top:6px;padding-top:6px;font-weight:600}
+.mx{display:grid;grid-template-columns:4.2em repeat(3,minmax(0,1fr)) 14px minmax(0,1.2fr);gap:6px;align-items:center;font-size:14px}
+.mx input{width:100%;min-height:44px;text-align:center;padding:4px!important}.mx .bad{border-color:var(--hotk)!important;box-shadow:inset 0 0 0 2px var(--hotk)}
+.mx .bar{height:100%;border-left:2px solid var(--mute)}
+.chk{display:flex;gap:8px;flex-wrap:wrap}.chk label{display:flex;gap:6px;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px}
+.chk i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+pre.code{background:#0d1719;color:#d9ecea;border-radius:12px;padding:14px;font:14px/1.5 "JetBrains Mono",monospace;margin:0}
+.lesson pre.code{font-size:13px}
+</style>
+  <article class="lesson" id="lesson" aria-live="polite"></article>
+ </div>
+</section>
+
+<style>
+.pgb h2,.tb h2{font-size:clamp(30px,4vw,44px);max-width:22ch}
+.lead{font-size:17px;max-width:68ch;margin:.8em 0 1.4em}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}
+@media(max-width:900px){.pg{grid-template-columns:minmax(0,1fr)}}
+.pg label{display:grid;gap:4px;font-size:14px;font-weight:600}
+#code{width:100%;min-height:330px;font:16px/1.5 "JetBrains Mono",monospace;background:#0d1719;color:#d9ecea;border-radius:12px;border:1px solid var(--line);padding:14px;resize:vertical;tab-size:2}
+#pgErr{color:var(--hotk);min-height:1.5em;font-size:15px}
+.pgout{background:var(--card);border-radius:16px;padding:14px}
+#pgChart{width:100%;height:320px;display:block}
+#pgLeg{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}#pgLeg i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:28px 0 20px;list-style:none;padding:0;counter-reset:f}
+@media(max-width:900px){.five{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.five{grid-template-columns:minmax(0,1fr)}}
+.five li{background:var(--card);border-radius:14px;padding:14px;counter-increment:f}
+.five li::before{content:counter(f);display:block;font-size:34px;font-weight:800;color:var(--hotk);line-height:1}
+.five b{display:block;margin:.3em 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.copyhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+@media(max-width:900px){.ideas{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.ideas{grid-template-columns:minmax(0,1fr)}}
+.ideas div{border:1px solid var(--line);border-radius:14px;padding:14px}.ideas b{display:block}.ideas .eq{color:var(--coldk);margin-top:6px}
+</style>
+<section class="band pgb" id="build">
+ <div class="wrap">
+  <h2 data-en="Build your own: write a model, run it, watch it">Kendin geliştir: modelini yaz, çalıştır, izle</h2>
+  <p class="lead" data-en="Everything in the lab rests on one idea: write down the rate of change, then let the computer step forward in small pieces. Edit the code, press Run. Start from a template, or model something from your own life.">Laboratuvardaki her şey tek bir fikre dayanıyor: değişim hızını yaz, sonra bilgisayar küçük adımlarla ilerlesin. Kodu değiştir, Çalıştır’a bas. Bir şablonla başla ya da kendi hayatından bir olayı modelle.</p>
+  <div class="pg">
+   <div>
+    <div class="row" style="align-items:end;margin-bottom:10px">
+     <label for="tpl"><span data-en="Template">Şablon</span><select id="tpl"></select></label>
+     <label for="meth"><span data-en="Method">Yöntem</span><select id="meth"><option value="euler">Euler</option><option value="rk4">RK4</option><option value="both" selected data-en="Both (compare)">İkisi (karşılaştır)</option></select></label>
+     <label for="hh"><span data-en="Step h">Adım h</span><input id="hh" type="number" step="any" min="0.0001" value="2" style="width:6em"></label>
+     <button type="button" class="btn pri" id="runBtn" data-en="Run">Çalıştır</button>
+    </div>
+    <textarea id="code" spellcheck="false" aria-label="Kod / Code"></textarea>
+    <p id="pgErr" role="status"></p>
+   </div>
+   <div class="pgout">
+    <svg id="pgChart" role="img" aria-label="Çözüm grafiği / Solution plot"></svg>
+    <div id="pgLeg"></div>
+    <p id="pgOut" class="mute" style="font-size:15px;margin:.6em 0 0"></p>
+   </div>
+  </div>
+  <ol class="five">
+   <li><b data-en="Pick something that changes">Değişen bir şey seç</b><span data-en="Your phone battery, a cup of tea, a rumour in class, water draining from a tank.">Telefonunun şarjı, bir bardak çay, sınıfta yayılan bir söylenti, boşalan bir su deposu.</span></li>
+   <li><b data-en="Ask what the rate depends on">Hızı neye bağlı, sor</b><span data-en="Write it as dy/dt = f(t, y). That single line is your model.">dy/dt = f(t, y) olarak yaz. O tek satır senin modelin.</span></li>
+   <li><b data-en="Step forward numerically">Sayısal olarak ilerle</b><span data-en="Euler: y ← y + h·f(t, y). Ten lines of code, then try RK4.">Euler: y ← y + h·f(t, y). On satır kod; sonra RK4’ü dene.</span></li>
+   <li><b data-en="Make it visible">Görünür kıl</b><span data-en="Draw it on a canvas, add a slider for the parameter, then a 3D object with Three.js.">Canvas’a çiz, parametre için bir kaydırıcı ekle, sonra Three.js ile 3B bir nesne.</span></li>
+   <li><b data-en="Step into it">İçine gir</b><span data-en="Turn on WebXR and the same scene opens in a headset. Share the link with your class.">WebXR’ı aç; aynı sahne gözlükte açılır. Bağlantıyı sınıfınla paylaş.</span></li>
+  </ol>
+  <div class="two">
+   <div><div class="copyhd"><h3 data-en="Your first app, a complete page">İlk uygulaman, tam bir sayfa</h3><button type="button" class="btn" data-copy="snip1" data-en="Copy">Kopyala</button></div><pre class="code" id="snip1"></pre></div>
+   <div><div class="copyhd"><h3 data-en="Then: the same scene in VR">Sonra: aynı sahne VR’de</h3><button type="button" class="btn" data-copy="snip2" data-en="Copy">Kopyala</button></div><pre class="code" id="snip2"></pre>
+    <p class="mute" style="margin-top:10px" data-en="WebXR only runs on an https page. Free hosting such as GitHub Pages is enough; open the link in the headset’s browser.">WebXR yalnızca https bir sayfada çalışır. GitHub Pages gibi ücretsiz bir barındırma yeterli; bağlantıyı gözlüğün tarayıcısında aç.</p></div>
+  </div>
+  <h3 style="margin-top:32px" data-en="Project ideas for students">Öğrenciler için proje fikirleri</h3>
+  <div class="ideas" id="ideas"></div>
+ </div>
+</section>
+
+<style>
+.tb{background:var(--card)}
+.fe{display:grid;gap:8px;margin:18px 0 28px}
+.fe div{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:12px;align-items:center}
+.fe i{display:block;height:34px;border-radius:8px;background:var(--deep);color:var(--lt);font-style:normal;font-size:14px;font-weight:600;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fe b{font-size:15px}
+.tcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}@media(max-width:900px){.tcols{grid-template-columns:minmax(0,1fr)}}
+.tcols ol,.tcols ul{padding-left:1.2em;margin:.5em 0}.tcols li{margin:.3em 0}
+</style>
+<section class="band tb" id="teach">
+ <div class="wrap">
+  <h2 data-en="For teachers: one lesson flow, six stories">Öğretmen için: tek ders akışı, altı hikâye</h2>
+  <p class="lead" data-en="Every module follows the 5E learning cycle. Students commit to a prediction before they see anything, collect their own noisy data and discover the law in it before the equation is named.">Her modül 5E öğrenme döngüsünü izler. Öğrenci bir şey görmeden önce tahminini yazar, kendi (hatalı) verisini toplar ve yasayı denklem adı konmadan önce kendi verisinde keşfeder.</p>
+  <div class="fe" id="fe"></div>
+  <div class="tcols">
+   <div><h3 data-en="Opening the lab in VR">Laboratuvarı VR’de açmak</h3>
+    <ol>
+     <li data-en="Put this page’s HTML file on an https address (GitHub Pages, your school server or a similar host).">Bu sayfanın HTML dosyasını https bir adrese koy (GitHub Pages, okul sunucusu ya da benzeri).</li>
+     <li data-en="Open the address in the headset’s browser (for example Meta Quest Browser).">Adresi gözlüğün tarayıcısında aç (ör. Meta Quest Browser).</li>
+     <li data-en="Press the “VR” button. You stand in front of the lab table; the graph board is behind it.">“VR” düğmesine bas. Laboratuvar masasının önündesin; grafik panosu masanın arkasında.</li>
+     <li data-en="Point with a controller or pinch with your hand to press the 3D buttons: play/pause, take a reading, reset, next module.">Kumandayla ya da elinle (çimdik hareketi) 3B düğmelere bas: oynat/durdur, ölçüm al, sıfırla, sonraki modül.</li>
+    </ol>
+    <p class="mute" data-en="Inside an embedded preview the browser may block VR; the 3D view still works with mouse and touch.">Gömülü bir önizlemede tarayıcı VR’yi engelleyebilir; 3B görünüm fare ve dokunmayla yine çalışır.</p>
+   </div>
+   <div><h3 data-en="Running the lesson">Dersi yürütmek</h3>
+    <ul>
+     <li data-en="Each module takes 25–40 minutes; the café system about 30.">Her modül 25–40 dakika; kafe sistemi yaklaşık 30.</li>
+     <li data-en="Jigsaw: give each group a different story. They will find the same equation, y′ = −k(y − A), behind coffee, bacteria and carbon.">Yapboz (jigsaw): her gruba farklı bir hikâye ver. Kahvenin, bakterinin ve karbonun arkasında aynı denklemi bulacaklar: y′ = −k(y − A).</li>
+     <li data-en="Ask for the prediction on paper first; the gap between guess and model is the best discussion starter.">Tahmini önce kâğıda yazdır; tahmin ile model arasındaki fark en iyi tartışma başlatıcısıdır.</li>
+     <li data-en="The radioactive module ends with a dice activity that needs no screen.">Radyoaktif bozunma modülü ekransız bir zar etkinliğiyle biter.</li>
+    </ul>
+   </div>
+   <div><h3 data-en="Assessment">Değerlendirme</h3>
+    <ul>
+     <li data-en="On the last step students press “Copy my report”: prediction, readings, the parameter they found, the answer and their reflection, ready to paste into your LMS.">Son adımda öğrenci “Raporumu kopyala”ya basar: tahmin, ölçümler, bulduğu parametre, cevap ve düşünceleri; LMS’ye yapıştırmaya hazır.</li>
+     <li data-en="Grade the reflection, not the number: why did the guess differ, where does the model break?">Sayıyı değil düşünceyi notlandır: tahmin neden farklıydı, model nerede bozuluyor?</li>
+     <li data-en="Extension task: one student project from the ideas above, presented as a working page.">Genişletme görevi: yukarıdaki fikirlerden bir öğrenci projesi, çalışan bir sayfa olarak sunulur.</li>
+    </ul>
+    <p class="mute" data-en="Progress is saved in each student’s own browser only.">İlerleme yalnızca her öğrencinin kendi tarayıcısında saklanır.</p>
+   </div>
+  </div>
+ </div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const R=String.raw;
+const T=(tr,en)=>({tr,en});
+let lang='tr';
+const L=o=>o==null?'':typeof o==='string'?o:(o[lang]??o.tr);
+const loc=()=>lang==='tr'?'tr-TR':'en-US';
+const fmt=(x,d=1)=>Number.isFinite(x)?x.toLocaleString(loc(),{maximumFractionDigits:d,minimumFractionDigits:d}):'–';
+const fmtI=x=>Number.isFinite(x)?Math.round(x).toLocaleString(loc()):'–';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tex=(s,d)=>{try{return window.katex?katex.renderToString(s,{throwOnError:false,displayMode:!!d}):`<code>${esc(s)}</code>`}catch(e){return `<code>${esc(s)}</code>`}};
+const md=s=>s.replace(/\$([^$]+)\$/g,(_,x)=>tex(x));
+const texN=(x,d)=>fmt(x,d).replace(/,/g,'{,}');
+const clock=t=>{let mn=Math.round((23+t)*60);mn=((mn%1440)+1440)%1440;return String(Math.floor(mn/60)).padStart(2,'0')+':'+String(mn%60).padStart(2,'0')};
+
+const SH={lin:T('Doğrusal: sabit hız','Linear: constant rate'),fs:T('Önce hızlı, sonra yavaş','Fast first, then slow'),sf:T('Önce yavaş, sonra hızlı','Slow first, then fast')};
+
+const FAM={
+ newton:{
+  ps:'k',
+  deriv:[
+   [R`\frac{dT}{dt}=-k\,(T-T_a)`,T('Verilerinde bulduğun yasa: değişim hızı, sıcaklık farkıyla orantılı.','The law you found in your data: the rate of change is proportional to the temperature difference.')],
+   [R`\frac{dT}{T-T_a}=-k\,dt`,T('Değişkenleri ayır: T içeren her şey sola, t içeren her şey sağa.','Separate the variables: everything with T on the left, everything with t on the right.')],
+   [R`\int\frac{dT}{T-T_a}=\int -k\,dt`,T('İki tarafın da integralini al.','Integrate both sides.')],
+   [R`\ln|T-T_a|=-kt+C`,T('Sol taraf bir logaritma; sağ taraf t’ye göre doğrusal.','The left side is a logarithm; the right side is linear in t.')],
+   [R`T-T_a=C_1\,e^{-kt}`,T('Üs al: e^C yeni bir sabit olur, adı C₁ (işaret de onun içinde).','Exponentiate: e^C becomes a new constant C₁ (it absorbs the sign too).')],
+   [R`T(0)=T_0\;\Rightarrow\;C_1=T_0-T_a`,T('Başlangıç koşulu sabiti belirler.','The initial condition fixes the constant.')],
+   [R`\boxed{T(t)=T_a+(T_0-T_a)\,e^{-kt}}`,T('Çözüm: fark üstel olarak söner ve T, Tₐ’ya yaklaşır.','Solution: the difference dies out exponentially and T approaches Tₐ.')]
+  ],
+  chk:{at:5,q:T('Önce sen dene: t = 0 koyunca C₁ ne olur?','Your turn first: put t = 0. What is C₁?'),o:['T_0','T_0-T_a','T_a','e^{T_0}'],ok:1,no:T('Tekrar dene: t = 0’da e⁰ = 1 olur, yani T₀ − Tₐ = C₁.','Try again: at t = 0, e⁰ = 1, so T₀ − Tₐ = C₁.')},
+  mcq:[
+   [R`\frac{dT}{dt}=-c`,T('Öyle olsaydı hız hep aynı kalırdı ve noktalar yatay bir çizgi üzerinde olurdu. Seninkiler farka göre değişiyor.','Then the rate would never change and the points would lie on a horizontal line. Yours change with the difference.')],
+   [R`\frac{dT}{dt}=-k\,(T-T_a)`,T('Evet! Noktalar orijinden geçen bir doğruya yakın: hız, farkla orantılı. Bu, Newton’un soğuma yasası.','Yes! The points lie near a line through the origin: the rate is proportional to the difference. This is Newton’s law of cooling.')],
+   [R`\frac{dT}{dt}=-k\,T`,T('Yakın, ama bu denklem cismin 0 °C’ye gideceğini söyler. Oysa ortam sıcaklığına yaklaşıyor.','Close, but this says the object heads to 0 °C. It actually approaches the room temperature.')],
+   [R`\frac{dT}{dt}=-k\,t`,T('Hız zamana değil, sıcaklık farkına bağlı. Yatay eksende t değil, fark var.','The rate depends on the temperature difference, not on time. The horizontal axis is the difference, not t.')]
+  ],ok:1,
+  fit:R`k=-\frac{1}{t_2-t_1}\ln\frac{T_2-T_a}{T_1-T_a}`,
+  ans:R`t^*=\frac{1}{k}\ln\frac{T_0-T_a}{T^*-T_a}`,
+  model:(m,p)=>{const d=m.y0-m.A;return R`T(t)=${m.A}${d<0?'-':'+'}${Math.abs(d)}\,e^{-${texN(p,3)}\,t}`},
+  shape:'fs',why:T('Değişim hızı farkla orantılı: fark küçüldükçe değişim yavaşlar.','The rate is proportional to the difference: as the gap shrinks, the change slows down.'),
+  xl:'T − Tₐ',yl:'dT/dt',xq:T('sıcaklık farkına (T − Tₐ)','temperature difference (T − Tₐ)')
+ },
+ growth:{
+  ps:'r',
+  deriv:[
+   [R`\frac{dP}{dt}=r\,P`,T('Verilerinde bulduğun yasa: büyüme hızı, popülasyonla orantılı.','The law you found: the growth rate is proportional to the population.')],
+   [R`\frac{dP}{P}=r\,dt`,T('Değişkenleri ayır.','Separate the variables.')],
+   [R`\int\frac{dP}{P}=\int r\,dt`,T('İki tarafın integralini al.','Integrate both sides.')],
+   [R`\ln P=rt+C`,T('P > 0 olduğu için mutlak değere gerek yok.','P > 0, so no absolute value is needed.')],
+   [R`P=C_1\,e^{rt}`,T('Üs al: e^C = C₁.','Exponentiate: e^C = C₁.')],
+   [R`P(0)=P_0\;\Rightarrow\;C_1=P_0`,T('Başlangıç koşulu sabiti belirler.','The initial condition fixes the constant.')],
+   [R`\boxed{P(t)=P_0\,e^{rt}}\qquad t_{2\times}=\frac{\ln 2}{r}`,T('Çözüm üstel büyüme. Her t₂ₓ sürede popülasyon ikiye katlanır.','The solution is exponential growth. Every t₂ₓ the population doubles.')]
+  ],
+  chk:{at:5,q:T('Önce sen dene: t = 0 koyunca C₁ ne olur?','Your turn first: put t = 0. What is C₁?'),o:['1','P_0','r','e^{P_0}'],ok:1,no:T('Tekrar dene: e⁰ = 1, yani P(0) = C₁.','Try again: e⁰ = 1, so P(0) = C₁.')},
+  mcq:[
+   [R`\frac{dP}{dt}=c`,T('Sabit hız doğrusal büyüme verirdi; noktalar yatay bir çizgi üzerinde olurdu.','A constant rate would give linear growth; the points would lie on a horizontal line.')],
+   [R`\frac{dP}{dt}=r\,P`,T('Evet! Daha çok bakteri, daha çok bölünme: hız popülasyonla orantılı.','Yes! More bacteria means more divisions: the rate is proportional to the population.')],
+   [R`\frac{dP}{dt}=r\,t`,T('Hız zamanın değil, popülasyonun fonksiyonu. Yatay eksende P var.','The rate is a function of the population, not of time. The horizontal axis is P.')],
+   [R`\frac{dP}{dt}=-r\,P`,T('İşarete bak: popülasyon artıyor, hız pozitif.','Check the sign: the population is growing, the rate is positive.')]
+  ],ok:1,
+  fit:R`r=\frac{1}{t_2-t_1}\ln\frac{P_2}{P_1}`,
+  ans:R`t^*=\frac{1}{r}\ln\frac{P^*}{P_0}`,
+  model:(m,p)=>R`P(t)=${fmtI(m.y0).replace(/[.,]/g,'\\,')}\,e^{${texN(p,3)}\,t}`,
+  shape:'sf',why:T('Hız popülasyonla orantılı: ne kadar çok bakteri varsa artış o kadar hızlı.','The rate is proportional to the population: the more bacteria, the faster the increase.'),
+  xl:'P',yl:'dP/dt',xq:T('popülasyona (P)','population (P)')
+ },
+ decay:{
+  ps:R`\lambda`,
+  deriv:[
+   [R`\frac{dN}{dt}=-\lambda\,N`,T('Verilerinde bulduğun yasa: bozunma hızı, kalan atom sayısıyla orantılı.','The law you found: the decay rate is proportional to the number of atoms left.')],
+   [R`\frac{dN}{N}=-\lambda\,dt`,T('Değişkenleri ayır.','Separate the variables.')],
+   [R`\int\frac{dN}{N}=\int -\lambda\,dt`,T('İki tarafın integralini al.','Integrate both sides.')],
+   [R`\ln N=-\lambda t+C`,T('N > 0.','N > 0.')],
+   [R`N=C_1\,e^{-\lambda t}`,T('Üs al: e^C = C₁.','Exponentiate: e^C = C₁.')],
+   [R`N(0)=N_0\;\Rightarrow\;C_1=N_0`,T('Başlangıç koşulu sabiti belirler.','The initial condition fixes the constant.')],
+   [R`\boxed{N(t)=N_0\,e^{-\lambda t}}\qquad t_{1/2}=\frac{\ln 2}{\lambda}`,T('Çözüm üstel azalma. Her yarı ömürde atomların yarısı bozunur.','Exponential decay. Every half-life, half of the remaining atoms decay.')]
+  ],
+  chk:{at:5,q:T('Önce sen dene: t = 0 koyunca C₁ ne olur?','Your turn first: put t = 0. What is C₁?'),o:['1',R`\lambda`,'N_0',R`N_0/2`],ok:2,no:T('Tekrar dene: e⁰ = 1, yani N(0) = C₁.','Try again: e⁰ = 1, so N(0) = C₁.')},
+  mcq:[
+   [R`\frac{dN}{dt}=-c`,T('O zaman her dönemde aynı sayıda atom bozunurdu; noktalar yatay bir çizgide olurdu.','Then the same number of atoms would decay in every period; the points would be on a horizontal line.')],
+   [R`\frac{dN}{dt}=-\lambda\,N`,T('Evet! Her atom aynı olasılıkla bozunur, bu yüzden toplam hız kalan atom sayısıyla orantılı.','Yes! Every atom has the same chance to decay, so the total rate is proportional to the atoms left.')],
+   [R`\frac{dN}{dt}=\lambda\,N`,T('İşarete bak: atom sayısı azalıyor.','Check the sign: the number of atoms is falling.')],
+   [R`\frac{dN}{dt}=-\lambda\,t`,T('Hız zamana değil, kalan atom sayısına bağlı.','The rate depends on the atoms left, not on time.')]
+  ],ok:1,
+  fit:R`\lambda=-\frac{1}{t_2-t_1}\ln\frac{N_2}{N_1}`,
+  ans:R`t^*=\frac{1}{\lambda}\ln\frac{N_0}{N^*}`,
+  model:(m,p)=>R`N(t)=400\,e^{-${texN(p*1e4,2)}\cdot10^{-4}\,t}`,
+  shape:'fs',why:T('Hız kalan atom sayısıyla orantılı: atom azaldıkça bozunma da yavaşlar.','The rate is proportional to what is left: fewer atoms, slower decay.'),
+  xl:'N',yl:'dN/dt',xq:T('kalan atom sayısına (N)','atoms left (N)')
+ }
+};
+
+const MODS=[
+ {id:'coffee',fam:'newton',scene:'coffee',A:22,y0:90,yT:60,p:0.045,g:1,tMax:40,speed:2,noise:0.35,yd:1,
+  name:T('Kahve soğuyor','Coffee cooling'),sym:'T',yu:'°C',tu:T('dk','min'),td:1,
+  pr:[0.005,0.12,0.001],pu:T('1/dk','1/min'),
+  story:T('Sabah 08:00. Ders öncesi kantinden aldığın kahve <b>90 °C</b>. Sınıfın sıcaklığı <b>22 °C</b> ve sabit. Dilini yakmadan içebileceğin sıcaklık yaklaşık <b>60 °C</b>. Dersin başlamasına <b>10 dakika</b> var.','8:00 a.m. The coffee you bought before class is <b>90 °C</b>. The classroom is a steady <b>22 °C</b>. You can drink it without burning your tongue at about <b>60 °C</b>. Class starts in <b>10 minutes</b>.'),
+  q:T('Kahve kaç dakika sonra 60 °C’ye iner? Ders başlamadan içebilir misin?','How many minutes until the coffee is down to 60 °C? Can you drink it before class starts?'),
+  pl:T('Kahve kaç dakikada 60 °C olur?','In how many minutes will it reach 60 °C?'),pun:T('dakika','minutes'),
+  exp:T('▶ ile deneyi başlat ve fincandaki termometreye bak. Farklı anlarda “Ölçüm al”a bas; en az 5 ölçüm topla, aralıkları sen seç. Ölçümlerde küçük hatalar var, gerçek bir deneydeki gibi.','Press ▶ to start and watch the thermometer in the cup. Press “Take a reading” at different moments; collect at least 5 readings, you choose the spacing. Readings carry small errors, as in a real experiment.'),
+  ansF:t=>`${fmt(t,1)} ${L(T('dk','min'))}`,
+  verdict:(t,y)=>t>10?T(`Ders başladığında (10. dakika) kahve hâlâ yaklaşık ${fmt(y(10))} °C. İlk yudumu ${fmt(t-10)} dakika ertelemelisin.`,`When class starts (minute 10) the coffee is still about ${fmt(y(10))} °C. Postpone the first sip by ${fmt(t-10)} minutes.`):T(`Ders başlamadan içebilirsin: 10. dakikada kahve ${fmt(y(10))} °C.`,`You can drink it before class: at minute 10 it is ${fmt(y(10))} °C.`),
+  tpl:'newton',
+  teach:T('<ul><li>Kazanım: birinci mertebe ayrılabilir denklemi veriden kurar, çözer ve bir parametreyi kestirir.</li><li>Kavram yanılgısı: “soğuma doğrusaldır”. Tahmin adımı bunu görünür kılar.</li><li>Tartışma: süt problemi (son adım) neden şaşırtıcı?</li></ul>','<ul><li>Objective: build a first-order separable equation from data, solve it and estimate a parameter.</li><li>Misconception: “cooling is linear”. The prediction step makes it visible.</li><li>Discussion: why is the milk problem (last step) surprising?</li></ul>')},
+ {id:'icecream',fam:'newton',scene:'ice',A:24,y0:-18,yT:-4,p:0.03,g:1,tMax:12,speed:0.6,noise:0.3,yd:1,melt:-4,L:14,
+  name:T('Dondurma ısınıyor','Ice cream warming'),sym:'T',yu:'°C',tu:T('dk','min'),td:1,
+  pr:[0.005,0.1,0.001],pu:T('1/dk','1/min'),
+  story:T('Bir temmuz akşamı sahildesin; hava <b>24 °C</b>. Dondurucudan yeni çıkan dondurma <b>−18 °C</b>. Bu örnekte dondurmanın <b>−4 °C</b>’ye ulaşınca belirgin biçimde erimeye başladığını varsayıyoruz. Sıcaklığı yalnızca ilk <b>12 dakika</b> ölçebiliyorsun.','A July evening by the sea; the air is <b>24 °C</b>. Ice cream straight from the freezer is <b>−18 °C</b>. In this example we assume it starts to melt noticeably at <b>−4 °C</b>. You can only measure for the first <b>12 minutes</b>.'),
+  q:T('Dondurma kaç dakika sonra −4 °C’ye ısınır ve damlamaya başlar?','After how many minutes does the ice cream warm to −4 °C and start to drip?'),
+  pl:T('Kaç dakikada −4 °C olur?','In how many minutes will it reach −4 °C?'),pun:T('dakika','minutes'),
+  exp:T('▶ ile deneyi başlat ve termometreye bak. 12 dakika boyunca en az 5 ölçüm al. Cevap 12 dakikadan sonra olabilir: o zaman ölçmediğin bir anı modelinle tahmin edeceksin.','Press ▶ and watch the thermometer. Take at least 5 readings within 12 minutes. The answer may lie after minute 12: then your model will predict a moment you never measured.'),
+  ansF:t=>`${fmt(t,1)} ${L(T('dk','min'))}`,
+  verdict:()=>T('Ölçmediğin bir anı tahmin ettin. Modellemenin gücü bu: veriden genel bir kural çıkarıp ileriye uygulamak. Ama dikkat, son adımda bu modelin nerede bozulduğunu göreceksin.','You predicted a moment you never measured. That is the power of modelling: extract a rule from data and apply it forward. But in the last step you will see where this model breaks.'),
+  tpl:'newton',
+  teach:T('<ul><li>Kazanım: aynı denklemin ısınmayı da anlattığını görür (T &lt; Tₐ iken hız pozitif).</li><li>Modelin sınırı: faz değişimi. Son adımda veri modelden sapar; öğrenciler nedenini tartışır.</li></ul>','<ul><li>Objective: see that the same equation describes warming (rate positive while T &lt; Tₐ).</li><li>Model limit: phase change. In the last step the data leaves the model; students discuss why.</li></ul>')},
+ {id:'forensic',fam:'newton',scene:'forensic',A:20,y0:30,yT:37,p:0.15,g:1,tMax:3,speed:0.12,noise:0.08,yd:1,
+  name:T('Olay yeri: ölüm saati','Crime scene: time of death'),sym:'T',yu:'°C',tu:T('sa','h'),td:2,
+  pr:[0.02,0.5,0.005],pu:T('1/sa','1/h'),
+  story:T('Kurgusal bir vaka. Saat <b>23:00</b>. Olay yeri ekibi geldiğinde vücut sıcaklığı <b>30,0 °C</b>. Oda sıcaklığı <b>20 °C</b> ve gece boyunca sabit. Yaşayan bir insanın vücut sıcaklığı yaklaşık <b>37 °C</b>. Ekip sonraki üç saat ölçüm alabilir.','A fictional case. It is <b>23:00</b> (11 p.m.). When the team arrives, the body temperature is <b>30.0 °C</b>. The room is <b>20 °C</b> all night. A living person is at about <b>37 °C</b>. The team can take readings for the next three hours.'),
+  q:T('Ölüm kaç saat önce, yani saat kaçta gerçekleşti?','How many hours earlier, at what time, did the death occur?'),
+  pl:T('Ölüm 23:00’ten kaç saat önce oldu?','How many hours before 23:00 did it happen?'),pun:T('saat önce','hours earlier'),
+  exp:T('▶ ile zamanı akıt; saat 23:00’ten itibaren ilerler. Termometreye bak ve en az 5 ölçüm al. Duvar saati zamanı gösteriyor.','Press ▶ to let time run from 23:00. Watch the thermometer and take at least 5 readings. The wall clock shows the time.'),
+  ansF:t=>`${clock(t)} · ${fmt(-t,1)} ${L(T('sa önce','h earlier'))}`,
+  verdict:t=>T(`Model ölüm saatini yaklaşık ${clock(t)} veriyor. Dikkat: denklem zamanda geriye doğru da çalıştı, cevabın t &lt; 0.`,`The model puts the time of death at about ${clock(t)}. Note that the equation also ran backwards in time: your answer is t &lt; 0.`),
+  tpl:'newton',
+  teach:T('<ul><li>Kazanım: ters problem. Bilinmeyen zaman; t &lt; 0 çözümünün anlamı.</li><li>Hassasiyet: oda sıcaklığındaki küçük bir hatanın sonucu ne kadar kaydırdığı (son adım).</li><li>Görseller soyut tutuldu; hikâye kurgusal.</li></ul>','<ul><li>Objective: an inverse problem. The unknown is time; the meaning of a t &lt; 0 solution.</li><li>Sensitivity: how much a small error in room temperature shifts the answer (last step).</li><li>Visuals are kept abstract; the case is fictional.</li></ul>')},
+ {id:'bacteria',fam:'growth',scene:'dish',A:0,y0:1000,yT:1e6,p:Math.LN2/0.5,g:-1,tMax:3,speed:0.12,noiseRel:0.06,yd:0,log:true,
+  name:T('Bakteri popülasyonu','Bacteria population'),sym:'P',yu:T('/g','/g'),tu:T('sa','h'),td:2,
+  pr:[0.2,3,0.01],pu:T('1/sa','1/h'),
+  story:T('Okul pikniği, öğle sıcağı. Tavuklu salata saatlerce güneşte kaldı. Başlangıçta gram başına yaklaşık <b>1 000</b> bakteri var. Bu örnekte <b>1 000 000 bakteri/g</b> düzeyini “riskli” eşik kabul ediyoruz. Sayımı yalnızca ilk <b>3 saat</b> yapabiliyorsun.','School picnic, midday heat. A chicken salad sat in the sun for hours. At first there are about <b>1,000</b> bacteria per gram. In this example we treat <b>1,000,000 bacteria/g</b> as the “risky” threshold. You can only count during the first <b>3 hours</b>.'),
+  q:T('Salata kaç saat sonra 1 000 000 bakteri/g eşiğine ulaşır?','After how many hours does the salad reach 1,000,000 bacteria/g?'),
+  pl:T('Kaç saatte eşiğe ulaşır?','In how many hours will it reach the threshold?'),pun:T('saat','hours'),
+  exp:T('▶ ile zamanı akıt. Petri kabındaki her nokta yaklaşık 50 bakteriyi temsil ediyor. 3 saat içinde en az 5 sayım yap. Sayımlarda yaklaşık %6 hata var.','Press ▶. Each dot in the dish stands for about 50 bacteria. Make at least 5 counts within 3 hours. Counts carry about 6% error.'),
+  ansF:t=>`${fmt(t,1)} ${L(T('sa','h'))} (≈ ${Math.floor(t)} ${L(T('sa','h'))} ${Math.round((t%1)*60)} ${L(T('dk','min'))})`,
+  verdict:t=>T(`Model ${fmt(t,1)} saat diyor. Gıda güvenliği rehberleri pişmiş yemeğin oda sıcaklığında genellikle 2 saatten fazla bırakılmamasını önerir: başlangıç sayısı ve sıcaklık değişkendir, ikiye katlanma ise acımasızdır.`,`The model says ${fmt(t,1)} hours. Food safety guidance usually says not to leave cooked food at room temperature for more than 2 hours: the starting count and the temperature vary, and doubling is relentless.`),
+  tpl:'logistic',
+  teach:T('<ul><li>Kazanım: üstel büyüme, ikiye katlanma süresi, yarı logaritmik grafik.</li><li>Kavram yanılgısı: öğrenciler büyümeyi genelde çok küçük tahmin eder. “log ölçek” kutusuyla üstel eğri bir doğruya dönüşür.</li><li>Genişletme: lojistik model ve bileşik faiz.</li></ul>','<ul><li>Objective: exponential growth, doubling time, semi-log plots.</li><li>Misconception: students usually underestimate growth. The “log scale” box turns the curve into a line.</li><li>Extension: the logistic model and compound interest.</li></ul>')},
+ {id:'decay',fam:'decay',scene:'atoms',A:0,y0:400,yT:98,p:Math.LN2/5730,g:1,tMax:20000,speed:1000,yd:0,stoch:true,log:true,
+  name:T('Radyoaktif bozunma','Radioactive decay'),sym:'N',yu:T('atom','atoms'),tu:T('yıl','yr'),td:0,
+  pr:[0.3,3,0.01],pu:T('×10⁻⁴ 1/yıl','×10⁻⁴ 1/yr'),pk:1e-4,
+  story:T('Şanlıurfa yakınlarındaki bir kazıda yanmış bir ahşap parçası bulundu (kurgusal örnek). Laboratuvar, örnekteki C-14 miktarını yaşayan bir ağaçtakinin <b>%24,5</b>’i olarak ölçtü. Canlı ölünce yeni C-14 almayı bırakır; içindeki C-14 yavaşça bozunur. Kuralı bulmak için 400 C-14 atomunu izleyeceğiz.','A burnt piece of wood was found at a dig near Şanlıurfa, Türkiye (a fictional example). The lab measured its C-14 content at <b>24.5%</b> of a living tree’s. When a living thing dies it stops taking in C-14, and the C-14 inside slowly decays. To find the rule we will watch 400 C-14 atoms.'),
+  q:T('Bu ahşap parçası kaç yıllık? (400 atomdan 98’i kaldığında)','How old is the wood? (when 98 of the 400 atoms are left)'),
+  pl:T('Sence kaç yıllık?','How old do you think it is?'),pun:T('yıl','years'),
+  exp:T('▶ ile zamanı akıt (×1 hızda saniyede 1 000 yıl). Her atom rastgele bir anda bozunur ve griye döner. Kalan atomları en az 5 farklı anda say. Bu sefer hata gürültüden değil, rastlantıdan gelir.','Press ▶ (at ×1, 1,000 years per second). Each atom decays at a random moment and turns grey. Count the atoms left at 5 or more moments. This time the scatter comes from chance, not from instrument noise.'),
+  ansF:t=>`${fmtI(t)} ${L(T('yıl','years'))}`,
+  verdict:()=>T('Doğru yarı ömürle (5 730 yıl) yaş yaklaşık 11 600 yıl çıkar. Bu, yaklaşık 11 500 yıl önce yapılmaya başlanan Göbekli Tepe ile aynı döneme denk gelir.','With the true half-life (5,730 years) the age comes out at about 11,600 years: the same era as Göbekli Tepe, whose construction began roughly 11,500 years ago.'),
+  tpl:'chain',
+  teach:T('<ul><li>Kazanım: bireysel rastlantıdan topluluk düzeninin (üstel yasa) doğması; yarı ömür.</li><li>Atomların bozunma anları gerçekten rastgele; her sıfırlamada aynı örnek kalır.</li><li>Ekransız etkinlik: son adımdaki zar deneyi.</li></ul>','<ul><li>Objective: an orderly law (exponential) emerging from individual randomness; half-life.</li><li>The decay moments are truly random; the sample stays the same across resets.</li><li>Unplugged activity: the dice experiment in the last step.</li></ul>')},
+ {id:'cafe',fam:'lin',scene:'planes',
+  name:T('Kafe hesabı: lineer sistem','Café bill: linear system'),
+  teach:T('<ul><li>Kazanım: gerçek bir durumu Ax = b olarak modeller; Gauss eliminasyonu; bir denklemin geometrik anlamı (düzlem).</li><li>Anahtar fikir: satır işlemleri düzlemleri değiştirir ama çözümü değiştirmez.</li><li>Son adım: det(A) = 0 iken sonsuz çözüm ya da çözümsüzlük; diferansiyel denklem sistemlerine köprü.</li></ul>','<ul><li>Objective: model a real situation as Ax = b; Gaussian elimination; the geometry of an equation (a plane).</li><li>Key idea: row operations change the planes but not the solution.</li><li>Last step: det(A) = 0 gives infinitely many or no solutions; a bridge to systems of differential equations.</li></ul>')}
+];
+
+const CAFE={A:[[2,1,1],[1,2,1],[3,1,2]],b:[155,160,265],x:[20,25,90],
+ who:['Ali','Bora','Ece'],items:[T('çay','tea'),T('simit','simit'),T('tost','toastie')]};
+const OPS=[
+ {k:'sw',i:0,j:1,tx:R`R_1\leftrightarrow R_2`,w:T('Pivotu 1 olan Bora satırını üste al: bölme yapmadan ilerleriz. Sahneye bak: hiçbir düzlem değişmedi, yalnızca sıra değişti.','Move Bora’s row, whose pivot is 1, to the top: we can proceed without dividing. Look at the scene: no plane changed, only the order did.')},
+ {k:'ad',i:1,j:0,c:-2,tx:R`R_2\leftarrow R_2-2R_1`,w:T('Ali satırından x’i yok et. Mavi düzlem döner ama ortak noktadan geçmeye devam eder.','Eliminate x from Ali’s row. The blue plane turns but still passes through the common point.')},
+ {k:'ad',i:2,j:0,c:-3,tx:R`R_3\leftarrow R_3-3R_1`,w:T('Ece satırından da x’i yok et.','Eliminate x from Ece’s row too.')},
+ {k:'sc',i:1,c:-1/3,tx:R`R_2\leftarrow -\tfrac{1}{3}R_2`,w:T('Pivotu 1 yap. Sahneye bak: bu işlem düzlemi hiç değiştirmez! Bir denklemi bir sayıyla çarpmak aynı düzlemi verir.','Make the pivot 1. Look at the scene: this does not change the plane at all! Multiplying an equation by a number gives the same plane.')},
+ {k:'ad',i:2,j:1,c:5,tx:R`R_3\leftarrow R_3+5R_2`,w:T('Ece satırından y’yi yok et. Artık basamak biçimi: son satırda tek bilinmeyen kaldı.','Eliminate y from Ece’s row. Now we have echelon form: the last row has a single unknown.')},
+ {k:'sc',i:2,c:1.5,tx:R`R_3\leftarrow \tfrac{3}{2}R_3`,w:T('z = 90: bir tost 90 TL. Bu düzlem artık yatay.','z = 90: a toastie costs 90 TL. This plane is now flat.')},
+ {k:'ad',i:1,j:2,c:-1/3,tx:R`R_2\leftarrow R_2-\tfrac{1}{3}R_3`,w:T('Geriye doğru yerine koy: y = 25. Bir simit 25 TL.','Back-substitute: y = 25. A simit costs 25 TL.')},
+ {k:'ad',i:0,j:2,c:-1,tx:R`R_1\leftarrow R_1-R_3`,w:T('İlk satırdan z’yi çıkar.','Remove z from the first row.')},
+ {k:'ad',i:0,j:1,c:-2,tx:R`R_1\leftarrow R_1-2R_2`,w:T('x = 20: bir çay 20 TL. Matris birim matris oldu; üç düzlem de eksenlere dik.','x = 20: a tea costs 20 TL. The matrix is now the identity; all three planes face the axes.')}
+];
+
+const FE=[['Engage','1',T('Durum: bir hikâye ve tek bir soru','Situation: a story and one question')],['Explore','2–3',T('Tahmin et, sonra deneyi yap ve ölç','Predict, then run the experiment and measure')],['Explain','4–5',T('Verideki örüntüden denklemi bul, adım adım çöz','Find the equation in the data, solve it step by step')],['Elaborate','6–7',T('Parametreyi uydur, soruyu cevapla, tahminle karşılaştır','Fit the parameter, answer, compare with the guess')],['Evaluate','8',T('Modelin sınırları, “ya şöyle olsaydı?” ve rapor','Model limits, “what if?”, and the report')]];
+
+const IDEAS=[
+ [T('İlaç dozu','Medicine in the body'),T('Damar yolundan sabit hızla verilen ilaç ve vücudun onu atması.','A drug given by drip at a constant rate while the body clears it.'),R`C'=R-kC`],
+ [T('Telefonun şarjı','Charging a phone'),T('Kondansatör şarjı: önce hızlı, sonra yavaş. %80’den sonrası neden yavaş?','Capacitor charging: fast, then slow. Why is the last 20% slow?'),R`V'=\frac{V_s-V}{RC}`],
+ [T('Boşalan su deposu','A draining tank'),T('Torricelli: delikten akış hızı yüksekliğin kareköküyle orantılı.','Torricelli: the outflow speed grows with the square root of the height.'),R`h'=-c\sqrt{h}`],
+ [T('Söylenti ya da salgın','A rumour or an epidemic'),T('Sınıfta bir söylentinin yayılması: SIR modeli, üç denklemli bir sistem.','A rumour spreading in class: the SIR model, a system of three equations.'),R`I'=\beta SI-\gamma I`],
+ [T('Deprem izolatörü','Earthquake isolator'),T('Yay–kütle–sönüm: ikinci mertebe denklem, matris biçiminde bir sistem.','Spring–mass–damper: a second-order equation, written as a matrix system.'),R`x''+cx'+\omega^2x=0`],
+ [T('Tuzlu su tankı','A brine tank'),T('Giren ve çıkan akışla karışan tuz: tipik bir lineer birinci mertebe denklem.','Salt mixing with inflow and outflow: a classic linear first-order equation.'),R`Q'=c_{in}r-\frac{r}{V}Q`]
+];
+const X={ok:false};
+function init3D(E){
+ const host=document.getElementById('view');
+ if(!window.THREE){host.classList.add('no3d');return}
+ try{build3D(E,host);X.ok=true}catch(e){console.error(e);host.classList.add('no3d')}
+}
+function build3D(E,host){
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ const R3=new THREE.WebGLRenderer({antialias:true});
+ R3.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ R3.outputEncoding=THREE.sRGBEncoding;
+ R3.xr.enabled=true;
+ host.prepend(R3.domElement);
+ const scene=new THREE.Scene();
+ const BG=new THREE.Color('#0b1c23');scene.background=BG;scene.fog=new THREE.Fog(BG,5,14);
+ const cam=new THREE.PerspectiveCamera(50,1.45,0.01,60);
+ scene.add(new THREE.HemisphereLight(0xdff2ff,0x1b2b26,0.85));
+ const sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(1.5,3,1.2);scene.add(sun);
+ const warm=new THREE.PointLight(0xffb38a,0.6,6);warm.position.set(-1.2,2,-0.3);scene.add(warm);
+ const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.6,metalness:0},o));
+ const add=(p,o,x=0,y=0,z=0)=>{o.position.set(x,y,z);p.add(o);return o};
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(7,64),mat('#123039',{roughness:1}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+ const grid=new THREE.GridHelper(14,28,0x2f5560,0x1d3d46);grid.position.y=0.002;scene.add(grid);
+ add(scene,new THREE.Mesh(new THREE.PlaneGeometry(7,3.2),mat('#10313b',{roughness:1})),0,1.6,-2.2);
+ const table=new THREE.Group();scene.add(table);table.position.set(0,0,-1);
+ add(table,new THREE.Mesh(new THREE.BoxGeometry(1.4,0.04,0.8),mat('#5e3d28',{roughness:0.5})),0,0.74,0);
+ [[-.64,-.34],[.64,-.34],[-.64,.34],[.64,.34]].forEach(([x,z])=>add(table,new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.72,10),mat('#3b2a20')),x,0.36,z));
+ const TOP=0.76;
+ function ctex(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return{c,g:c.getContext('2d'),t}}
+ function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+ function label(txt,o={}){const w=o.w||512,h=o.h||128,ct=ctex(w,h);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ct.t,transparent:true,depthWrite:false}));const s=o.scale||0.22;sp.scale.set(s,s*h/w,1);
+  sp.userData.set=t=>{const g=ct.g;g.clearRect(0,0,w,h);if(o.bg!==false){g.fillStyle=o.bg||'rgba(9,26,32,.82)';rr(g,4,4,w-8,h-8,24);g.fill()}g.fillStyle=o.color||'#eaf2f1';g.font=`800 ${o.size||60}px Archivo, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+3);ct.t.needsUpdate=true};sp.userData.set(txt);return sp}
+ const dot=ctex(64,64);{const g=dot.g,gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);dot.t.needsUpdate=true}
+ function puffs(n,color,dir,spread,height){const pos=new Float32Array(n*3),geo=new THREE.BufferGeometry();const reset=(i,r)=>{pos[i*3]=(Math.random()-.5)*spread;pos[i*3+1]=dir>0?(r?Math.random()*height:0):(r?-Math.random()*height:0);pos[i*3+2]=(Math.random()-.5)*spread};for(let i=0;i<n;i++)reset(i,1);
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));const m=new THREE.PointsMaterial({size:0.035,map:dot.t,transparent:true,opacity:0.4,depthWrite:false,color});const p=new THREE.Points(geo,m);
+  p.userData.tick=(dt,amt)=>{m.opacity=Math.max(0,Math.min(0.75,amt));p.visible=amt>0.02;for(let i=0;i<n;i++){pos[i*3+1]+=dir*dt*(0.04+0.05*((i*7)%5)/5);pos[i*3]+=Math.sin(performance.now()/700+i)*dt*0.01;if(Math.abs(pos[i*3+1])>height)reset(i,0)}geo.attributes.position.needsUpdate=true};return p}
+ function thermo(min,max,stand){const g=new THREE.Group(),H=0.3;
+  add(g,new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,H,16),new THREE.MeshStandardMaterial({color:'#e6ffff',transparent:true,opacity:0.28,roughness:0.1})),0,H/2+0.02,0);
+  add(g,new THREE.Mesh(new THREE.SphereGeometry(0.022,16,12),mat('#ff3b2f',{emissive:'#5a0c06'})),0,0.02,0);
+  const col=add(g,new THREE.Mesh(new THREE.CylinderGeometry(0.0065,0.0065,1,10),mat('#ff3b2f',{emissive:'#5a0c06'})),0,0.1,0);
+  for(let i=0;i<=6;i++)add(g,new THREE.Mesh(new THREE.BoxGeometry(0.012,0.002,0.002),mat('#cfe')),0.016,0.04+i*(H-0.06)/6,0);
+  if(stand){add(g,new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.05,0.02,24),mat('#2b3a40')),0,-0.01,0)}
+  const lab=add(g,label('',{scale:0.17}),0,H+0.09,0);
+  g.userData.set=(v,txt)=>{const f=Math.max(0.02,Math.min(1,(v-min)/(max-min)));col.scale.y=f*(H-0.04);col.position.y=0.02+f*(H-0.04)/2;if(txt!==g.userData.l){lab.userData.set(txt);g.userData.l=txt}};return g}
+ const heat=v=>{v=Math.max(0,Math.min(1,v));const st=[[0,[40,90,255]],[0.35,[40,220,255]],[0.55,[120,255,120]],[0.75,[255,210,40]],[1,[255,50,30]]];for(let i=1;i<st.length;i++)if(v<=st[i][0]){const[a,ca]=st[i-1],[b,cb]=st[i],u=(v-a)/(b-a);return new THREE.Color(...ca.map((c,j)=>(c+(cb[j]-c)*u)/255))}return new THREE.Color(1,0.2,0.1)};
+ const tnorm=T=>(T+20)/120;
+ let thermal=true;
+ const G={};
+ // coffee
+ {const g=new THREE.Group();scene.add(g);G.coffee=g;const mug=new THREE.Group();mug.position.set(-0.15,TOP,-1);g.add(mug);
+  const wm=mat('#f3efe8',{side:THREE.DoubleSide,roughness:0.35});
+  add(mug,new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.008,40),mat('#e9e2d6')),0,0.004,0);
+  add(mug,new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.047,0.11,40,1,true),wm),0,0.063,0);
+  const bt=add(mug,new THREE.Mesh(new THREE.CircleGeometry(0.047,32),wm),0,0.01,0);bt.rotation.x=-Math.PI/2;
+  const hd=add(mug,new THREE.Mesh(new THREE.TorusGeometry(0.03,0.008,10,24,Math.PI),wm),0.054,0.063,0);hd.rotation.z=-Math.PI/2;
+  const liqM=mat('#4a2c1d',{roughness:0.2});const liq=add(mug,new THREE.Mesh(new THREE.CircleGeometry(0.052,32),liqM),0,0.1,0);liq.rotation.x=-Math.PI/2;
+  const steam=add(mug,puffs(70,'#ffffff',1,0.06,0.32),0,0.11,0);
+  const th=add(mug,thermo(0,100),-0.012,0.02,0.01);th.rotation.z=-0.28;
+  g.userData.up=(m,s,y,dt)=>{const f=(y-m.A)/(m.y0-m.A);steam.userData.tick(dt,0.7*f);const c=thermal?heat(tnorm(y)):new THREE.Color('#4a2c1d');liqM.color.copy(c);liqM.emissive.copy(thermal?c:new THREE.Color(0)).multiplyScalar(thermal?0.45:0);th.userData.set(y,`${fmt(y)} °C`)}}
+ // ice cream
+ {const g=new THREE.Group();scene.add(g);G.ice=g;const cup=new THREE.Group();cup.position.set(-0.15,TOP,-1);g.add(cup);
+  add(cup,new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.036,0.08,32,1,true),mat('#dfefff',{side:THREE.DoubleSide})),0,0.04,0);
+  const sM=mat('#f6a6c1',{roughness:0.8}),vM=mat('#fff0c4',{roughness:0.8});
+  const s1=add(cup,new THREE.Mesh(new THREE.SphereGeometry(0.052,32,20),sM),0,0.095,0);
+  const s2=add(cup,new THREE.Mesh(new THREE.SphereGeometry(0.044,32,20),vM),0.004,0.16,0.004);
+  const pM=mat('#f6a6c1',{transparent:true,opacity:0.85,roughness:0.2});const pud=add(cup,new THREE.Mesh(new THREE.CircleGeometry(1,40),pM),0.02,0.002,0.03);pud.rotation.x=-Math.PI/2;
+  const mist=add(cup,puffs(50,'#cfefff',-1,0.12,0.16),0,0.2,0);
+  const th=add(g,thermo(-25,30,true),0.18,TOP+0.01,-1);
+  g.userData.up=(m,s,y,dt)=>{const tm=Math.log((m.A-m.y0)/(m.A-m.melt))/m.p;const mp=s.t>tm?Math.min(1.3,(s.t-tm)/m.L):0;
+   [s1,s2].forEach((o,i)=>{o.scale.set(1+0.12*mp,Math.max(0.35,1-0.45*mp),1+0.12*mp)});s1.position.y=0.095-0.02*mp;s2.position.y=0.16-0.05*mp;
+   const r=0.001+0.09*Math.min(1,mp);pud.scale.set(r,r,r);pud.visible=mp>0;
+   mist.userData.tick(dt,0.55*Math.max(0,(-8-y)/10));
+   if(thermal){const c=heat(tnorm(y));sM.color.copy(c);vM.color.copy(c).offsetHSL(0,-0.1,0.1);sM.emissive.copy(c).multiplyScalar(0.3);vM.emissive.copy(c).multiplyScalar(0.3)}else{sM.color.set('#f6a6c1');vM.color.set('#fff0c4');sM.emissive.set(0);vM.emissive.set(0)}
+   th.userData.set(y,`${fmt(y)} °C`)}}
+ // forensic
+ {const g=new THREE.Group();scene.add(g);G.forensic=g;
+  const th=add(g,thermo(15,40,true),0.15,TOP+0.01,-1);
+  const file=add(g,new THREE.Mesh(new THREE.BoxGeometry(0.3,0.015,0.22),mat('#c9a86b')),-0.25,TOP+0.008,-0.95);file.rotation.y=0.25;
+  const tape=mat('#ffd23f',{emissive:'#332600'});[[-1.35,-1.55,1.0,0.03],[-1.35,-0.65,1.0,0.03],[-1.85,-1.1,0.03,0.9],[-0.85,-1.1,0.03,0.9]].forEach(([x,z,w,d])=>add(g,new THREE.Mesh(new THREE.BoxGeometry(w,0.004,d),tape),x,0.003,z));
+  [[-1.55,-1.3],[-1.1,-0.9],[-1.2,-1.35]].forEach(([x,z],i)=>{add(g,new THREE.Mesh(new THREE.ConeGeometry(0.035,0.09,4),tape),x,0.045,z);add(g,label(String(i+1),{scale:0.07,w:128,h:128,size:80,bg:'#ffd23f',color:'#111'}),x,0.13,z)});
+  const ck=new THREE.Group();ck.position.set(-1.05,1.75,-2.18);g.add(ck);
+  add(ck,new THREE.Mesh(new THREE.CircleGeometry(0.22,48),mat('#f4f1ea')));
+  add(ck,new THREE.Mesh(new THREE.TorusGeometry(0.22,0.015,8,48),mat('#22282b')));
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;add(ck,new THREE.Mesh(new THREE.BoxGeometry(0.012,i%3?0.025:0.045,0.004),mat('#22282b')),Math.sin(a)*0.18,Math.cos(a)*0.18,0.004).rotation.z=-a}
+  const hand=(len,w,z)=>{const p=new THREE.Group();p.position.z=z;add(p,new THREE.Mesh(new THREE.BoxGeometry(w,len,0.004),mat('#c8371e')),0,len/2-0.015,0);ck.add(p);return p};
+  const hh=hand(0.11,0.016,0.008),mh=hand(0.17,0.01,0.012);
+  g.userData.up=(m,s,y)=>{th.userData.set(y,`${fmt(y)} °C`);const hr=23+s.t;hh.rotation.z=-(hr%12)/12*Math.PI*2;mh.rotation.z=-(hr%1)*Math.PI*2}}
+ // bacteria dish
+ {const g=new THREE.Group();scene.add(g);G.dish=g;const d=new THREE.Group();d.position.set(0,TOP,-1);g.add(d);
+  add(d,new THREE.Mesh(new THREE.CylinderGeometry(0.21,0.21,0.02,48,1,true),new THREE.MeshStandardMaterial({color:'#e6ffff',transparent:true,opacity:0.3,side:THREE.DoubleSide,roughness:0.1})),0,0.01,0);
+  add(d,new THREE.Mesh(new THREE.CylinderGeometry(0.205,0.205,0.008,48),mat('#e3c76c',{transparent:true,opacity:0.88,roughness:0.3})),0,0.004,0);
+  const N=2000,col=new THREE.InstancedMesh(new THREE.SphereGeometry(0.0055,8,6),mat('#fff6dc',{roughness:0.4}),N);const o=new THREE.Object3D(),c=new THREE.Color();
+  for(let i=0;i<N;i++){const r=0.19*Math.sqrt(Math.random()),a=Math.random()*Math.PI*2,s=0.6+Math.random()*0.9;o.position.set(r*Math.cos(a),0.009,r*Math.sin(a));o.scale.set(s,s*0.6,s);o.updateMatrix();col.setMatrixAt(i,o.matrix);c.setHSL(0.12+Math.random()*0.04,0.5,0.8+Math.random()*0.15);col.setColorAt(i,c)}
+  d.add(col);col.count=20;
+  const lab=add(g,label('',{scale:0.3,w:640,h:110,size:48}),0,TOP+0.22,-1.05);
+  g.userData.up=(m,s,y)=>{col.count=Math.max(0,Math.min(N,Math.round(y/50)));const t=L(T('1 nokta ≈ 50 bakteri','1 dot ≈ 50 bacteria'));if(lab.userData.l!==t){lab.userData.set(t);lab.userData.l=t}}}
+ // atoms
+ {const g=new THREE.Group();scene.add(g);G.atoms=g;const b=new THREE.Group();b.position.set(0,TOP+0.1,-1);g.add(b);
+  b.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.44,0.19,0.44)),new THREE.LineBasicMaterial({color:'#7fd3ff',transparent:true,opacity:0.55})));
+  add(g,new THREE.Mesh(new THREE.BoxGeometry(0.5,0.012,0.5),mat('#24323a')),0,TOP+0.006,-1);
+  const N=400,im=new THREE.InstancedMesh(new THREE.SphereGeometry(0.011,12,8),mat('#ffffff',{roughness:0.35}),N);const o=new THREE.Object3D();
+  const cA=new THREE.Color('#7dff8a'),cD=new THREE.Color('#44535a'),cF=new THREE.Color('#ffffff');
+  let n=0;for(let x=0;x<10;x++)for(let y=0;y<4;y++)for(let z=0;z<10;z++){o.position.set((x-4.5)*0.04,(y-1.5)*0.04,(z-4.5)*0.04);o.updateMatrix();im.setMatrixAt(n,o.matrix);im.setColorAt(n,cA);n++}
+  b.add(im);const st=new Int8Array(N).fill(1),fl=new Float64Array(N);let lastT=0;
+  g.userData.up=(m,s)=>{const now=performance.now();let ch=false;for(let i=0;i<N;i++){const a=m.times[i]>s.t?1:0;if(a!==st[i]){st[i]=a;ch=true;if(!a&&s.t>lastT&&s.t-lastT<m.tMax/20){fl[i]=now;im.setColorAt(i,cF)}else{fl[i]=0;im.setColorAt(i,a?cA:cD)}}else if(fl[i]&&now-fl[i]>260){fl[i]=0;im.setColorAt(i,cD);ch=true}}
+   lastT=s.t;if(ch)im.instanceColor.needsUpdate=true}}
+ // planes
+ const PCB=['#ff7a5c','#6fcaff','#ffd23f'];
+ {const g=new THREE.Group();scene.add(g);G.planes=g;const lin=new THREE.Group();lin.position.set(-0.2,0.85,-1.05);lin.scale.setScalar(0.09);g.add(lin);
+  const axM=new THREE.LineBasicMaterial({color:'#cfe0df'});
+  const axes=[[V(4.5,0,0),T('çay (x)','tea (x)'),[10,20,30,40],V(1,0,0)],[V(0,0,4.5),T('simit (y)','simit (y)'),[10,20,30,40],V(0,0,1)],[V(0,4.5,0),T('tost (z)','toastie (z)'),[30,60,90,120],V(0,1,0)]];
+  const axLabs=[];
+  axes.forEach(([end,nm,tk,dir],ai)=>{lin.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),end]),axM));const cone=add(lin,new THREE.Mesh(new THREE.ConeGeometry(0.1,0.3,12),mat('#cfe0df')),end.x,end.y,end.z);if(ai===0)cone.rotation.z=-Math.PI/2;if(ai===1)cone.rotation.x=Math.PI/2;
+   const l=add(lin,label('',{scale:2.2,w:512,h:110,size:52}),end.x*1.12,end.y*1.12+0.3,end.z*1.12);l.userData.nm=nm;axLabs.push(l);
+   tk.forEach((v,i)=>{const p=dir.clone().multiplyScalar(i+1);add(lin,label(String(v),{scale:0.9,w:200,h:100,size:56,bg:false,color:'#9fbcbc'}),p.x+(ai===2?-0.45:0),p.y-(ai===2?0:0.35),p.z)})});
+  const planes=[0,1,2].map(i=>{const geo=new THREE.PlaneGeometry(7,7);const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:PCB[i],transparent:true,opacity:0.3,side:THREE.DoubleSide,depthWrite:false,roughness:0.9}));m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:PCB[i]})));lin.add(m);m.userData={cur:null,tgt:null};return m});
+  const pt=lin.add(new THREE.Mesh(new THREE.SphereGeometry(0.14,20,14),mat('#ffffff',{emissive:'#ffffff',emissiveIntensity:0.6})))&&lin.children[lin.children.length-1];
+  const ptLab=add(lin,label('',{scale:3,w:640,h:110,size:50}),0,0,0);
+  const lnGeo=new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(1,1,1)]);const line=new THREE.Line(lnGeo,new THREE.LineBasicMaterial({color:'#ffffff'}));lin.add(line);
+  const toL=(x,y,z)=>V(x/10,z/30,y/10),toN=(a,b,c)=>V(a*10,c*30,b*10);
+  let focus=V(2,3,2.5);const Z=V(0,0,1);
+  X.lin=(rows,o={})=>{g.userData.has=true;
+   rows.forEach((r,i)=>{const P=planes[i];if(!r){P.visible=false;P.userData.tgt=null;return}const n=toN(r[0],r[1],r[2]);const len=n.length();if(len<1e-9){P.visible=false;P.userData.tgt=null;return}
+    let d=r[3]/len;n.divideScalar(len);const cur=P.userData.cur;if(cur&&cur.n.dot(n)<0){n.negate();d=-d}P.userData.tgt={n,d};if(!cur)P.userData.cur={n:n.clone(),d};P.visible=o.vis?!!o.vis[i]:true});
+   pt.visible=!!o.point;ptLab.visible=!!o.point;line.visible=false;
+   if(!o.point&&!o.line)focus=V(2,2.5,2);
+   if(o.point){const p=toL(...o.point);pt.position.copy(p);ptLab.position.set(p.x,p.y+0.65,p.z);ptLab.userData.set(o.pl||`(${o.point.map(v=>fmt(v,0)).join(', ')})`);focus=p}
+   if(o.line){const lr=o.lineRows||rows;const ns=lr.map(r=>r&&toN(r[0],r[1],r[2]));rows=lr;let best=null;for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){if(!ns[i]||!ns[j])continue;const u=ns[i].clone().cross(ns[j]);if(!best||u.length()>best.u.length())best={i,j,u}}
+    if(best&&best.u.length()>1e-6){const{i,j,u}=best,n1=ns[i],n2=ns[j],d1=rows[i][3],d2=rows[j][3];const p=n2.clone().cross(u).multiplyScalar(d1).add(u.clone().cross(n1).multiplyScalar(d2)).divideScalar(u.lengthSq());const ud=u.clone().normalize();
+     const q=o.point?focus.clone():V(2,2,2);const c0=p.clone().addScaledVector(ud,-ud.dot(p.clone().sub(q)));
+     lnGeo.setFromPoints([c0.clone().addScaledVector(ud,-6),c0.clone().addScaledVector(ud,6)]);line.visible=true;if(!o.point)focus=c0}}};
+  g.userData.up=(m,s,y,dt)=>{const k=1-Math.exp(-dt*5);planes.forEach(P=>{const{cur,tgt}=P.userData;if(!cur||!tgt)return;cur.n.lerp(tgt.n,k);cur.d+=(tgt.d-cur.d)*k;const len=cur.n.length();const n=cur.n.clone().divideScalar(len),d=cur.d/len;P.quaternion.setFromUnitVectors(Z,n);P.position.copy(focus).addScaledVector(n,d-n.dot(focus))});
+   axLabs.forEach(l=>{const t=L(l.userData.nm);if(l.userData.l!==t){l.userData.set(t);l.userData.l=t}})};
+  X.linReset=()=>planes.forEach(P=>{P.userData.cur=null})}
+ // board
+ const bd=ctex(1024,640);const board=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.6875),new THREE.MeshBasicMaterial({map:bd.t,toneMapped:false}));board.position.set(0,1.33,-1.75);scene.add(board);
+ X.board=d=>{const g=bd.g,W=1024,H=640;g.fillStyle='#0b1f26';g.fillRect(0,0,W,H);g.strokeStyle='#2d5059';g.lineWidth=6;g.strokeRect(3,3,W-6,H-6);
+  g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#eaf2f1';g.font='800 44px Archivo, sans-serif';g.fillText(d.title||'',40,68);g.font='600 32px Archivo, sans-serif';g.fillStyle='#ffb199';g.fillText(d.sub||'',40,112);
+  if(d.mat){g.font='600 46px JetBrains Mono, monospace';d.mat.forEach((r,i)=>{g.fillStyle=(d.cols||PCB)[i];g.fillText(r,50,230+i*92)});if(d.foot){g.font='600 32px Archivo, sans-serif';g.fillStyle='#b6cdcc';g.fillText(d.foot,50,560)}}
+  else if(d.x){const x0=90,x1=990,y0=600,y1=150,lg=d.log,fy=v=>lg?Math.log10(Math.max(v,1e-9)):v,Y0=fy(d.y[0]),Y1=fy(d.y[1]);
+   const sx=x=>x0+(x-d.x[0])/(d.x[1]-d.x[0])*(x1-x0),sy=y=>y0-(fy(y)-Y0)/(Y1-Y0)*(y0-y1);
+   g.strokeStyle='#3d6068';g.lineWidth=3;g.beginPath();g.moveTo(x0,y1);g.lineTo(x0,y0);g.lineTo(x1,y0);g.stroke();
+   g.save();g.beginPath();g.rect(x0,y1-10,x1-x0,y0-y1+10);g.clip();
+   const pl=(pts,c,w,dash)=>{if(!pts||pts.length<2)return;g.strokeStyle=c;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(sx(x),sy(y)):g.moveTo(sx(x),sy(y)));g.stroke();g.setLineDash([])};
+   if(d.target!=null)pl([[d.x[0],d.target],[d.x[1],d.target]],'#ffd23f',3,[14,12]);
+   pl(d.trace,'rgba(234,242,241,.6)',5);pl(d.model,'#3fb6ff',5,[22,12]);
+   g.fillStyle='#ff5a36';(d.meas||[]).forEach(([x,y])=>{g.beginPath();g.arc(sx(x),sy(y),11,0,7);g.fill()});g.restore();
+   g.fillStyle='#9fbcbc';g.font='600 26px Archivo, sans-serif';g.fillText(d.xl||'',x1-200,y0+34);g.fillText(d.yl||'',x0+10,y1-14)}
+  bd.t.needsUpdate=true};
+ // buttons
+ const bg=new THREE.Group();bg.position.set(0,0.93,-0.52);bg.rotation.x=-0.75;scene.add(bg);
+ const btns=['play','meas','reset','next'].map((k,i)=>{const ct=ctex(256,128);const m=new THREE.Mesh(new THREE.PlaneGeometry(0.15,0.075),new THREE.MeshBasicMaterial({map:ct.t,transparent:true,toneMapped:false}));m.position.x=(i-1.5)*0.17;m.userData={k,ct,txt:'',on:true,hv:false};bg.add(m);return m});
+ const drawBtn=b=>{const{ct,txt,on,hv}=b.userData,g=ct.g;g.clearRect(0,0,256,128);g.fillStyle=!on?'rgba(40,60,66,.7)':b.userData.k==='play'?'#ff5a36':hv?'#eaf2f1':'rgba(12,32,38,.92)';rr(g,6,6,244,116,26);g.fill();g.strokeStyle='#eaf2f1';g.lineWidth=4;g.stroke();g.fillStyle=hv&&b.userData.k!=='play'?'#0e2830':'#fff';g.font='800 40px Archivo, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,66);ct.t.needsUpdate=true};
+ X.btns=o=>btns.forEach(b=>{const v=o[b.userData.k];if(!v)return;if(v.txt!==b.userData.txt||v.on!==b.userData.on){b.userData.txt=v.txt;b.userData.on=v.on;drawBtn(b)}});
+ const press=b=>{if(b&&b.userData.on)E.press(b.userData.k)};
+ const ray=new THREE.Raycaster(),tm=new THREE.Matrix4();
+ const ctrls=[0,1].map(i=>{const c=R3.xr.getController(i);const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(0,0,-1)]),new THREE.LineBasicMaterial({color:0x9fe8ff}));ln.scale.z=2.5;c.add(ln);c.addEventListener('selectstart',()=>press(hitC(c)));scene.add(c);return c});
+ function hitC(c){tm.identity().extractRotation(c.matrixWorld);ray.ray.origin.setFromMatrixPosition(c.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(tm);const h=ray.intersectObjects(btns)[0];return h&&h.object}
+ // orbit
+ const orb={az:0,el:0.3,d:1.75,t:V(0,1.08,-1.15)};const goal={az:0,el:0.3,d:1.75,t:V(0,1.08,-1.15)};
+ const PRE={coffee:[0,.3,1.75,V(0,1.08,-1.15)],ice:[0,.3,1.75,V(0,1.08,-1.15)],forensic:[0.35,.32,2.3,V(-0.4,1.1,-1.2)],dish:[0,.42,1.7,V(0,1.04,-1.15)],atoms:[0,.32,1.65,V(0,1.08,-1.15)],planes:[-0.62,.24,1.3,V(-0.02,1.1,-0.85)]};
+ const cv=R3.domElement;const pts=new Map();let moved=0,pinch=0;
+ cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;if(e.pointerType==='mouse')cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);
+  if(pts.size===2){const[a,b]=[...pts.values()];const d0=Math.hypot(a[0]-b[0],a[1]-b[1]);pts.set(e.pointerId,[e.clientX,e.clientY]);const[c2,d2]=[...pts.values()];const d1=Math.hypot(c2[0]-d2[0],c2[1]-d2[1]);if(d0>0)goal.d=Math.max(0.6,Math.min(4,goal.d*d0/d1));return}
+  goal.az-=dx*0.006;if(e.pointerType==='mouse')goal.el=Math.max(0.03,Math.min(1.35,goal.el+dy*0.004));pts.set(e.pointerId,[e.clientX,e.clientY])});
+ const up=e=>{if(pts.has(e.pointerId)&&moved<6&&pts.size===1){const r=cv.getBoundingClientRect();const v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,cam);const h=ray.intersectObjects(btns)[0];if(h)press(h.object)}pts.delete(e.pointerId)};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
+ cv.addEventListener('wheel',e=>{e.preventDefault();goal.d=Math.max(0.6,Math.min(4,goal.d*(1+e.deltaY*0.001)))},{passive:false});
+ let active=null;
+ X.show=key=>{for(const k in G)G[k].visible=k===key;table.visible=key!=='planes';board.visible=true;active=key;const p=PRE[key];goal.az=p[0];goal.el=p[1];goal.d=p[2];goal.t.copy(p[3])};
+ X.thermal=v=>{thermal=v};
+ const ro=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h||R3.xr.isPresenting)return;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(host);
+ let vis=true;const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting});io.observe(host);
+ let last=performance.now();
+ R3.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(0.1,(now-last)/1000);last=now;E.tick(dt);
+  if(!vis&&!R3.xr.isPresenting)return;
+  const a=active&&G[active];if(a&&a.userData.up)E.feed(a.userData.up,dt);
+  if(R3.xr.isPresenting){ctrls.forEach(c=>{const h=hitC(c);btns.forEach(b=>{const v=b===h;if(b.userData.hv!==v){b.userData.hv=v;drawBtn(b)}})})}
+  else{const k=1-Math.exp(-dt*6);orb.az+=(goal.az-orb.az)*k;orb.el+=(goal.el-orb.el)*k;orb.d+=(goal.d-orb.d)*k;orb.t.lerp(goal.t,k);
+   cam.position.set(orb.t.x+orb.d*Math.sin(orb.az)*Math.cos(orb.el),orb.t.y+orb.d*Math.sin(orb.el),orb.t.z+orb.d*Math.cos(orb.az)*Math.cos(orb.el));cam.lookAt(orb.t)}
+  R3.render(scene,cam)});
+ X.enterVR=async()=>{
+  if(!navigator.xr)return'none';
+  let ok=false;try{ok=await navigator.xr.isSessionSupported('immersive-vr')}catch(e){return'blocked'}
+  if(!ok)return'none';
+  try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor','hand-tracking']});R3.xr.setReferenceSpaceType('local-floor');await R3.xr.setSession(s);s.addEventListener('end',()=>{const w=host.clientWidth,h=host.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});return'ok'}catch(e){return'blocked'}};
+}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='diffeqxr-v1';
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const DEC=MODS.find(m=>m.id==='decay');{const r=rng(20261212);DEC.times=Array.from({length:400},()=>-Math.log(1-r())/DEC.p)}
+const blank=()=>({step:0,max:0,pred:null,shape:null,why:'',meas:[],p:null,fit:0,mcq:null,rev:1,chk:null,refl:'',t:0,ext:false,lp:[null,null,null],M:[[],[],[]],okM:false,vis:[1,1,1],g:null,op:0,ed:null});
+const ST={};MODS.forEach(m=>ST[m.id]=blank());
+function loadState(sv){if(!sv||sv.v!==1||!sv.st)return;for(const id in sv.st)if(ST[id])Object.assign(ST[id],sv.st[id]);if(sv.lang==='en'||sv.lang==='tr')lang=sv.lang}
+try{loadState(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
+let saveT=0;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({v:1,lang,st:ST}))}catch(e){}},300)};
+
+let cur=MODS[0],run=false,spd=1,thermalOn=true;
+const PC=['#e2502c','#1d8fe0','#b38600'],PCB=['#ff7a5c','#6fcaff','#ffd23f'];
+const psym=m=>({newton:'k',growth:'r',decay:'λ'})[m.fam];
+const psymT=m=>({newton:'k',growth:'r',decay:R`\lambda`})[m.fam];
+const pStr=(m,p)=>m.pk?fmt(p/m.pk,2):fmt(p,3);
+const pTex=(m,p)=>m.pk?R`${texN(p/m.pk,2)}\cdot10^{-4}`:texN(p,3);
+const tMax=(m,s)=>m.id==='icecream'&&s.ext?45:m.tMax;
+function trueY(m,t){
+ if(m.id==='decay'){let n=0;for(const x of m.times)if(x>t)n++;return n}
+ if(m.id==='icecream'){const tm=Math.log((m.A-m.y0)/(m.A-m.melt))/m.p;if(t>tm&&t<=tm+m.L)return m.melt;if(t>tm+m.L)return m.A-(m.A-m.melt)*Math.exp(-m.p*(t-tm-m.L))}
+ return m.A+(m.y0-m.A)*Math.exp(-m.g*m.p*t)}
+const modelY=(m,p,t)=>m.A+(m.y0-m.A)*Math.exp(-m.g*p*t);
+const tStar=(m,p)=>-Math.log((m.yT-m.A)/(m.y0-m.A))/(m.g*p);
+const valF=(m,y)=>m.fam==='newton'?`${fmt(y,1)} °C`:m.fam==='growth'?`${fmtI(y)} /g`:`${fmtI(y)} / 400 C-14`;
+const tF=(m,t)=>m.id==='forensic'?clock(t):m.id==='decay'?`${fmtI(t)} ${L(m.tu)}`:`${fmt(t,m.td)} ${L(m.tu)}`;
+const dirOf=m=>-m.g*Math.sign(m.y0-m.A);
+function bestP(m,s){const pts=s.meas.filter(q=>(q.y-m.A)*(m.y0-m.A)>0&&!(m.id==='icecream'&&q.t>13));const n=pts.length;if(n<2)return m.p;let sx=0,sy=0,sxx=0,sxy=0;pts.forEach(q=>{const x=q.t,y=Math.log(Math.abs(q.y-m.A));sx+=x;sy+=y;sxx+=x*x;sxy+=x*y});const b=(n*sxy-sx*sy)/(n*sxx-sx*sx);const p=-b/m.g;return p>0&&isFinite(p)?p:m.p}
+function fitQ(m,s,p){const e=s.meas.map(q=>(q.y-modelY(m,p,q.t))/Math.max(Math.abs(q.y-m.A),1e-9));const rel=Math.sqrt(e.reduce((a,v)=>a+v*v,0)/Math.max(1,e.length));return Math.max(0,Math.round(100*(1-rel/0.3)))}
+function pairs(m,s){const a=s.meas,o=[];for(let i=1;i<a.length;i++){const dt=a[i].t-a[i-1].t;if(dt>0)o.push({x:(a[i].y+a[i-1].y)/2-m.A,r:(a[i].y-a[i-1].y)/dt})}return o}
+
+// ---------- chart ----------
+function ticks(a,b,n){const sp=b-a;if(!(sp>0))return[a];let st=10**Math.floor(Math.log10(sp/n));const e=sp/n/st;st*=e>=7.5?10:e>=3.5?5:e>=1.5?2:1;const o=[];for(let v=Math.ceil(a/st)*st;v<=b+st*1e-9;v+=st)o.push(+v.toPrecision(12));return o}
+const lticks=(a,b)=>{const o=[];for(let e=Math.ceil(Math.log10(Math.max(a,1e-12)));e<=Math.log10(b);e++)o.push(10**e);return o};
+const tk=v=>Math.abs(v)>=1e6?v.toLocaleString(loc(),{notation:'compact',maximumFractionDigits:1}):v.toLocaleString(loc(),{maximumFractionDigits:Math.abs(v)>=100?0:2});
+function plot(svg,o){const W=svg.clientWidth||600,H=svg.clientHeight||220;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const ml=62,mr=14,mt=24,mb=42;const[x0,x1]=o.x;let[y0,y1]=o.y;if(!(x1>x0)){svg.innerHTML='';return}if(!(y1>y0))y1=y0+1;
+ const lg=o.ylog,fy=v=>lg?Math.log10(Math.max(v,1e-12)):v,Y0=fy(y0),Y1=fy(y1);
+ const sx=x=>ml+(x-x0)/(x1-x0)*(W-ml-mr),sy=y=>H-mb-(fy(y)-Y0)/(Y1-Y0)*(H-mt-mb);
+ const id='cl-'+svg.id;let g=`<defs><clipPath id="${id}"><rect x="${ml}" y="${mt-6}" width="${W-ml-mr}" height="${H-mt-mb+12}"/></clipPath></defs>`;
+ ticks(x0,x1,Math.max(3,Math.floor((W-ml)/95))).forEach(t=>{g+=`<line class="gl" x1="${sx(t)}" x2="${sx(t)}" y1="${mt}" y2="${H-mb}"/><text x="${sx(t)}" y="${H-mb+17}" text-anchor="middle">${esc(o.xf?o.xf(t):tk(t))}</text>`});
+ (lg?lticks(y0,y1):ticks(y0,y1,Math.max(3,Math.floor((H-mt-mb)/42)))).forEach(t=>{g+=`<line class="gl" x1="${ml}" x2="${W-mr}" y1="${sy(t)}" y2="${sy(t)}"/><text x="${ml-7}" y="${sy(t)+4}" text-anchor="end">${esc(tk(t))}</text>`});
+ if(x0<0&&x1>0)g+=`<line x1="${sx(0)}" x2="${sx(0)}" y1="${mt}" y2="${H-mb}" stroke="currentColor" stroke-opacity=".5"/>`;
+ if(!lg&&y0<0&&y1>0)g+=`<line x1="${ml}" x2="${W-mr}" y1="${sy(0)}" y2="${sy(0)}" stroke="currentColor" stroke-opacity=".5"/>`;
+ g+=`<g clip-path="url(#${id})">`;
+ (o.h||[]).forEach(h=>{g+=`<line x1="${ml}" x2="${W-mr}" y1="${sy(h.y)}" y2="${sy(h.y)}" stroke="${h.c}" stroke-width="1.5" stroke-dasharray="5 5"/>`});
+ (o.v||[]).forEach(v=>{g+=`<line x1="${sx(v.x)}" x2="${sx(v.x)}" y1="${mt}" y2="${H-mb}" stroke="${v.c}" stroke-width="1.5" stroke-dasharray="5 5"/>`});
+ (o.lines||[]).forEach(l=>{const pts=l.pts.filter(p=>Number.isFinite(p[1])&&(!lg||p[1]>0));if(pts.length<2)return;const d=pts.map((p,i)=>(i?'L':'M')+sx(p[0]).toFixed(1)+' '+Math.max(-9999,Math.min(9999,sy(p[1]))).toFixed(1)).join('');g+=`<path d="${d}" fill="none" stroke="${l.c}" stroke-width="${l.w||2}" ${l.dash?`stroke-dasharray="${l.dash}"`:''} stroke-opacity="${l.o||1}" stroke-linejoin="round"/>`});
+ (o.dots||[]).forEach(s=>s.pts.forEach(p=>{if(lg&&p[1]<=0)return;g+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="${s.r||4}" fill="${s.c}" stroke="${s.st||'none'}" stroke-width="1.5"/>`}));
+ g+='</g>';
+ (o.h||[]).forEach(h=>{const y=sy(h.y);if(h.lab&&y>mt&&y<H-mb)g+=`<text x="${W-mr-4}" y="${y-6}" text-anchor="end" style="fill:${h.c}">${esc(h.lab)}</text>`});
+ (o.v||[]).forEach((v,i)=>{const x=sx(v.x);if(v.lab&&x>=ml&&x<=W-mr){const r=x>W-110;g+=`<text x="${r?x-5:x+5}" y="${mt+12+i*17}" text-anchor="${r?'end':'start'}" style="fill:${v.c}">${esc(v.lab)}</text>`}});
+ if(o.yl)g+=`<text x="${ml}" y="${mt-9}" text-anchor="start" style="font-weight:600">${esc(o.yl)}</text>`;
+ if(o.xl)g+=`<text x="${W-mr}" y="${H-5}" text-anchor="end" style="font-weight:600">${esc(o.xl)}</text>`;
+ svg.innerHTML=g}
+
+function chartData(m,s){const tm=tMax(m,s),lg=!!(m.log&&$('#logY').checked);let x0=0,x1=tm;
+ const showM=s.p!=null&&s.step>=5,ts=showM?tStar(m,s.p):null;
+ const predT=s.pred!=null&&s.step>=1?(m.id==='forensic'?-s.pred:s.pred):null;
+ if(predT!=null){x0=Math.min(x0,predT);x1=Math.max(x1,predT)}
+ if(showM&&s.step>=6&&Number.isFinite(ts)){x0=Math.min(x0,ts);x1=Math.max(x1,ts)}
+ x1=Math.min(x1,tm*4);x0=Math.max(x0,-tm*4);if(x0<0)x0*=1.08;if(x1>tm)x1*=1.05;
+ const N=160,te=Math.min(s.t,tm),tr=[];for(let i=0;i<=N;i++){const t=te*i/N;tr.push([t,trueY(m,t)])}
+ const mod=showM?Array.from({length:N+1},(_,i)=>{const t=x0+(x1-x0)*i/N;return[t,modelY(m,s.p,t)]}):null;
+ const ms=s.meas.map(q=>[q.t,q.y]);
+ const data=[m.y0,...tr.map(p=>p[1]),...ms.map(p=>p[1])];
+ const ys=[...data,m.yT];if(mod)mod.forEach(p=>{if(Number.isFinite(p[1]))ys.push(p[1])});
+ let y0=Math.min(...ys),y1=Math.max(...ys);const cap=Math.max(m.yT,...data);
+ if(m.fam==='growth')y1=Math.min(y1,cap*1.4);
+ if(lg){y0=Math.max(1,Math.min(...ys.filter(v=>v>0))*0.6);y1*=1.6}else{const pad=(y1-y0)*0.08||1;y0-=pad;y1+=pad;if(m.A===0)y0=0}
+ return{x:[x0,x1],y:[y0,y1],ylog:lg,tr,mod,ms,
+  lines:[{pts:tr,c:'currentColor',w:2.5,o:.65},mod&&{pts:mod,c:'var(--cold)',w:2.5,dash:'8 6'}].filter(Boolean),
+  dots:[{pts:ms,c:'var(--hot)',r:5.5}],
+  h:[{y:m.yT,c:'var(--sun)',lab:L(T('hedef','target'))+' '+valF(m,m.yT)}],
+  v:[predT!=null&&{x:predT,c:'var(--sun)',lab:L(T('tahminin','your guess'))},showM&&s.step>=6&&Number.isFinite(ts)&&{x:ts,c:'var(--cold)',lab:'t* '+L(T('model','model'))}].filter(Boolean),
+  xl:'t ('+L(m.tu)+')',yl:m.sym+' ('+L(m.yu)+')',xf:m.id==='forensic'?clock:null}}
+
+// ---------- café helpers ----------
+const M0=()=>CAFE.A.map((r,i)=>[...r,CAFE.b[i]]);
+const applyOp=(st,o)=>{const M=st.M.map(r=>r.slice()),perm=st.perm.slice();if(o.k==='sw'){[M[o.i],M[o.j]]=[M[o.j],M[o.i]];[perm[o.i],perm[o.j]]=[perm[o.j],perm[o.i]]}else if(o.k==='sc')M[o.i]=M[o.i].map(v=>v*o.c);else M[o.i]=M[o.i].map((v,c)=>v+o.c*M[o.j][c]);return{M,perm}};
+const matAt=n=>OPS.slice(0,n).reduce(applyOp,{M:M0(),perm:[0,1,2]});
+const frac=v=>{if(Math.abs(v-Math.round(v))<1e-9)return String(Math.round(v));for(let d=2;d<=12;d++){const n=v*d;if(Math.abs(n-Math.round(n))<1e-9){const r=Math.round(n);return(r<0?'-':'')+R`\tfrac{${Math.abs(r)}}{${d}}`}}return texN(v,2)};
+const mtx=(M,cols,hl=-1)=>R`\left[\begin{array}{rrr|r}`+M.map((r,i)=>r.map(v=>R`\color{${cols[i]}}${i===hl?R`\boldsymbol{${frac(v)}}`:frac(v)}`).join('&')).join(R`\\`)+R`\end{array}\right]`;
+const det3=a=>a[0][0]*(a[1][1]*a[2][2]-a[1][2]*a[2][1])-a[0][1]*(a[1][0]*a[2][2]-a[1][2]*a[2][0])+a[0][2]*(a[1][0]*a[2][1]-a[1][1]*a[2][0]);
+function rank(M){M=M.map(r=>r.slice());const R0=M.length,C=M[0].length;let k=0;for(let c=0;c<C&&k<R0;c++){let p=k;for(let r=k+1;r<R0;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;if(Math.abs(M[p][c])<1e-9)continue;[M[k],M[p]]=[M[p],M[k]];for(let r=0;r<R0;r++)if(r!==k){const f=M[r][c]/M[k][c];for(let j=c;j<C;j++)M[r][j]-=f*M[k][j]}k++}return k}
+function analyze(M){const A=M.map(r=>r.slice(0,3)),b=M.map(r=>r[3]),det=det3(A),rA=rank(A),rAb=rank(M);let x=null,dx=null;
+ if(Math.abs(det)>1e-9){dx=[0,1,2].map(j=>det3(A.map((r,i)=>r.map((v,c)=>c===j?b[i]:v))));x=dx.map(d=>d/det)}
+ const kind=rA===3?'one':rA<rAb?'none':rA===2?'line':rA===1?'plane':'all';return{M,det,dx,x,kind}}
+const edM=s=>(s.ed||M0()).map(r=>r.map(v=>Number.isFinite(+v)?+v:0));
+const rowTxt=r=>{const t=['x','y','z'].map((v,i)=>[r[i],v]).filter(([c])=>Math.abs(c)>1e-9);if(!t.length)return`0 = ${fmt(r[3],Number.isInteger(r[3])?0:2)}`;return t.map(([c,v],i)=>{const a=Math.abs(c),cs=Math.abs(a-1)<1e-9?'':fmt(a,Number.isInteger(+a.toFixed(6))?0:2);return(i?(c<0?' − ':' + '):(c<0?'−':''))+cs+v}).join('')+' = '+fmt(r[3],Number.isInteger(+r[3].toFixed(6))?0:2)};
+const GQ=[[T('Tek bir nokta: fiyatlar yine bulunur','A single point: the prices are still found'),T('İki düzlem tek bir noktada buluşmaz; ortak noktaları bir doğru oluşturur.','Two planes never meet in just one point; their common points form a line.')],
+ [T('Bir doğru: sonsuz çok fiyat üçlüsü','A line: infinitely many price triples'),T('Evet! İki düzlem bir doğruda kesişir. Sahnedeki beyaz doğruya bak: üzerindeki her nokta iki fişi de sağlar. Üçüncü fiş o doğrudan tek bir noktayı seçer.','Yes! Two planes meet in a line. See the white line in the scene: every point on it fits both receipts. The third receipt picks one point on that line.')],
+ [T('Hiç çözüm yok','No solution at all'),T('Paralel olmadıkça iki düzlem kesişir; bunlar paralel değil.','Two planes intersect unless they are parallel, and these are not.')]];
+const PRE=[[T('Orijinal fişler','Original receipts'),M0()],[T('Ece = Ali + Bora','Ece = Ali + Bora'),[[2,1,1,155],[1,2,1,160],[3,3,2,315]]],[T('Çelişkili fiş','Contradicting receipt'),[[2,1,1,155],[1,2,1,160],[3,3,2,300]]]];
+
+// ---------- steps: ODE modules ----------
+const sketch=(k,dir)=>{const P={lin:dir<0?'M10 10 L90 50':'M10 50 L90 10',fs:dir<0?'M10 8 Q22 50 90 52':'M10 52 Q22 10 90 8',sf:dir<0?'M10 8 Q78 10 90 52':'M10 52 Q78 50 90 8'};return`<svg viewBox="0 0 100 60" aria-hidden="true"><line x1="6" y1="56" x2="96" y2="56"/><line x1="6" y1="4" x2="6" y2="56"/><path d="${P[k]}"/></svg>`};
+const measTable=(m,s)=>s.meas.length?`<div class="scroll"><table class="mt"><thead><tr><th>#</th><th>t</th><th>${m.sym}</th></tr></thead><tbody>${s.meas.map((q,i)=>`<tr><td>${i+1}</td><td>${tF(m,q.t)}</td><td>${valF(m,q.y)}</td></tr>`).join('')}</tbody></table></div>`:'';
+const OSTEPS=[
+ {title:T('Durum','The situation'),
+  html:m=>`<div class="story">${L(m.story)}</div><p class="q">${L(m.q)}</p><p class="mute">${L(T('Sahneyi sürükleyerek döndür; tekerlekle ya da iki parmakla yakınlaş. Deneyi başlatmadan önce bir tahmin yapacaksın.','Drag to rotate the scene; zoom with the wheel or two fingers. You will make a prediction before running the experiment.'))}</p>`},
+ {title:T('Tahmin et','Predict'),
+  html:(m,s)=>`<p>${L(T('Hesap yapmadan, sezgine güven. Sonunda tahminini modelle karşılaştıracaksın.','No calculations yet: trust your intuition. At the end you will compare your guess with the model.'))}</p>
+  <div><label class="fld" for="pv">${L(m.pl)}</label><div class="row"><input id="pv" type="number" inputmode="decimal" min="0" step="any" value="${s.pred??''}"><span>${L(m.pun)}</span></div></div>
+  <div><p class="lbl">${L(T('Grafik sence nasıl görünür?','What will the graph look like?'))} (${m.sym}–t)</p><div class="shapes">${['lin','fs','sf'].map(k=>`<button type="button" data-sh="${k}" aria-pressed="${s.shape===k}">${sketch(k,dirOf(m))}<span>${L(SH[k])}</span></button>`).join('')}</div></div>
+  <div><label class="fld" for="pw">${L(T('Neden böyle düşünüyorsun? (bir cümle yeter)','Why do you think so? (one sentence is enough)'))}</label><textarea id="pw" rows="2">${esc(s.why)}</textarea></div>`,
+  bind:(m,s,F,el)=>{$('#pv').oninput=e=>{const v=parseFloat(e.target.value);s.pred=Number.isFinite(v)&&v>0?v:null;save();drawMain()};
+   el.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{s.shape=b.dataset.sh;el.querySelectorAll('[data-sh]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save()});
+   $('#pw').oninput=e=>{s.why=e.target.value;save()}},
+  can:(m,s)=>s.pred>0&&s.shape?true:T('Bir sayı yaz ve bir grafik şekli seç.','Enter a number and pick a graph shape.')},
+ {title:T('Deney ve ölçüm','Experiment and readings'),
+  html:(m,s)=>`<p>${L(m.exp)}</p>
+  <div class="row"><button type="button" class="btn pri" id="eMeas">${L(T('Ölçüm al','Take a reading'))}</button><button type="button" class="btn" id="ePlay">${run?L(T('Durdur','Pause')):L(T('Deneyi başlat','Start'))}</button><button type="button" class="btn" id="eUndo" ${s.meas.length?'':'disabled'}>${L(T('Son ölçümü sil','Delete last'))}</button></div>
+  <p class="mute">${s.meas.length} / 5 ${L(T('ölçüm','readings'))} · <button type="button" class="link" id="eAuto">${L(T('Zaman yoksa: 6 ölçümü otomatik al','Short on time? Take 6 readings automatically'))}</button></p>${measTable(m,s)}`,
+  bind:(m,s)=>{$('#eMeas').onclick=measure;$('#ePlay').onclick=togglePlay;$('#eUndo').onclick=()=>{s.meas.pop();save();render()};$('#eAuto').onclick=()=>autoMeas(m,s)},
+  can:(m,s)=>s.meas.length>=5?true:T('En az 5 ölçüm gerekli.','You need at least 5 readings.')},
+ {title:T('Örüntüyü keşfet','Find the pattern'),
+  html:(m,s,F)=>`<p>${L(T(`Ardışık iki ölçüm arasındaki <b>ortalama değişim hızını</b> (Δ${m.sym}/Δt) hesapladık ve onu ${L(F.xq)} karşı çizdik.`,`We computed the <b>average rate of change</b> (Δ${m.sym}/Δt) between consecutive readings and plotted it against the ${L(F.xq)}.`))}</p>
+  <svg id="pat" style="width:100%;height:220px" role="img" aria-label="${esc(F.yl+' / '+F.xl)}"></svg>
+  <p>${L(T('Noktalar orijinden geçen bir doğruya yakın mı? Öyleyse hız, yatay eksendeki şeyle <b>orantılıdır</b>.','Do the points lie near a line through the origin? If so, the rate is <b>proportional</b> to what is on the horizontal axis.'))}</p>
+  <p class="lbl">${L(T('Hangi denklem bu veriyi en iyi anlatır?','Which equation describes this data best?'))}</p>
+  <div class="opts">${F.mcq.map((o,i)=>`<button type="button" data-o="${i}" class="${s.mcq===i?(i===F.ok?'ok':'no'):''}">${tex(o[0])}</button>`).join('')}</div>
+  <p class="fb ${s.mcq==null?'':s.mcq===F.ok?'ok':'no'}">${s.mcq==null?'':L(F.mcq[s.mcq][1])}</p>`,
+  bind:(m,s,F,el)=>{drawPat(m,s,F);el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{s.mcq=+b.dataset.o;save();render()})},
+  can:(m,s,F)=>s.mcq===F.ok?true:T('Önce doğru denklemi bul.','Find the right equation first.')},
+ {title:T('Denklemi çöz','Solve the equation'),
+  html:(m,s,F)=>{const D=F.deriv,n=Math.min(s.rev,D.length),ck=n===F.chk.at&&n<D.length;
+   return`<p>${L(T('Ayrılabilir bir diferansiyel denklem. Satır satır çözelim; her satırın altında nedeni var.','A separable differential equation. Let’s solve it line by line; each line comes with its reason.'))}</p>
+   <ol class="deriv">${D.slice(0,n).map(([tx,w])=>`<li><div class="eq">${tex(tx,1)}</div><p class="why">${L(w)}</p></li>`).join('')}</ol>
+   ${n<D.length?(ck?`<p class="lbl">${L(F.chk.q)}</p><div class="opts">${F.chk.o.map((o,i)=>`<button type="button" data-c="${i}" class="${s.chk===i&&i!==F.chk.ok?'no':''}">${tex('C_1='+o)}</button>`).join('')}</div><p class="fb no">${s.chk!=null&&s.chk!==F.chk.ok?L(F.chk.no):''}</p>`:`<button type="button" class="btn pri" id="rv">${L(T('Sonraki satır','Next line'))}</button>`)
+   :`<p class="fb ok">${L(T('İşte modelin! Geriye tek bir bilinmeyen kaldı: ','There is your model! Only one unknown is left: '))}${tex(psymT(m))}.</p>`}`},
+  bind:(m,s,F,el)=>{const b=$('#rv');if(b)b.onclick=()=>{s.rev++;save();render()};el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{s.chk=+b.dataset.c;if(s.chk===F.chk.ok)s.rev++;save();render()})},
+  can:(m,s,F)=>s.rev>=F.deriv.length?true:T('Önce çözümü sonuna kadar götür.','Finish the solution first.')},
+ {title:T('Parametreyi bul','Find the parameter'),
+  enter:(m,s)=>{if(s.p==null){const pk=m.pk||1;s.p=Math.max(m.pr[0],Math.min(m.pr[1],+(m.p*0.5/pk).toFixed(3)))*pk}},
+  html:(m,s,F)=>{const pk=m.pk||1,[a,b,st]=m.pr,o=s.meas.map((q,i)=>`<option value="${i}">${i+1}: ${tF(m,q.t)}</option>`).join('');
+   return`<p>${L(T(`Modelinde tek bir bilinmeyen kaldı: ${psym(m)}. Onu kendi ölçümlerinden bul. İki yolu da dene.`,`Your model has one unknown left: ${psym(m)}. Find it from your own readings. Try both ways.`))}</p>
+   <h3>${L(T('1. Kaydırıcıyla eğriyi oturt','1. Fit the curve with the slider'))}</h3>
+   <div class="eq" id="modTex"></div>
+   <label class="fld" for="pS">${psym(m)} = <b id="pV"></b> <span class="mute">${L(m.pu)}</span></label>
+   <input id="pS" type="range" min="${a}" max="${b}" step="${st}" value="${s.p/pk}">
+   <div class="meter" aria-hidden="true"><i id="pM"></i></div><p id="pF" class="fb"></p>
+   <h3>${L(T('2. İki ölçümle hesapla','2. Compute from two readings'))}</h3>
+   <div class="eq">${tex(F.fit,1)}</div>
+   <div class="row"><label>t₁ <select id="s1">${o}</select></label><label>t₂ <select id="s2">${o}</select></label><button type="button" class="btn" id="pA">${L(T('Hesapla ve kullan','Compute and use'))}</button></div>
+   <p id="pC"></p>`},
+  bind:(m,s,F)=>{const pk=m.pk||1;
+   const upd=()=>{const p=s.p;$('#pV').textContent=pStr(m,p);$('#modTex').innerHTML=tex(F.model(m,p),1);$('#pM').style.width=fitQ(m,s,p)+'%';const r=p/bestP(m,s)-1,f=$('#pF');
+    if(!s.fit){f.className='fb';f.textContent=L(T('Kaydırıcıyı oynat ve kesikli mavi eğriyi ölçüm noktalarının üstüne oturt.','Move the slider until the dashed blue curve sits on your readings.'))}
+    else{f.className='fb '+(Math.abs(r)<0.07?'ok':'');f.textContent=Math.abs(r)<0.07?L(T('Harika uyum! Eğri ölçümlerinin arasından geçiyor.','Great fit! The curve runs right through your readings.')):r>0?L(T('Eğri verinden hızlı değişiyor: değeri küçült.','The curve changes faster than your data: make the value smaller.')):L(T('Eğri verinden yavaş değişiyor: değeri büyüt.','The curve changes more slowly than your data: make the value larger.'))}
+    drawMain()};
+   $('#pS').oninput=e=>{s.p=+e.target.value*pk;s.fit=1;upd();save()};
+   $('#s2').value=String(Math.max(0,s.meas.length-1));
+   $('#pA').onclick=()=>{const i=+$('#s1').value,j=+$('#s2').value,a=s.meas[i],b=s.meas[j],out=$('#pC');
+    if(i===j||!a||!b){out.textContent=L(T('İki farklı ölçüm seç.','Pick two different readings.'));return}
+    const p=-Math.log((b.y-m.A)/(a.y-m.A))/(m.g*(b.t-a.t));
+    if(!(p>0)||!isFinite(p)){out.textContent=L(T('Bu çiftle hesaplanamadı; başka iki ölçüm seç.','This pair does not work; pick two other readings.'));return}
+    s.p=p;s.fit=1;$('#pS').value=p/pk;out.innerHTML=`${psym(m)} = <b>${pStr(m,p)}</b> ${L(m.pu)}. ${L(T('Kaydırıcı bu değere ayarlandı. Başka bir çift seçince değer değişiyor mu? Neden?','The slider is now set to this value. Does it change with another pair? Why?'))}`;upd();save()};
+   upd()},
+  can:(m,s)=>s.fit?true:T('Kaydırıcıyı kullan ya da iki ölçümle hesapla.','Use the slider or compute from two readings.')},
+ {title:T('Soruyu cevapla','Answer the question'),
+  html:(m,s,F)=>{const p=s.p??bestP(m,s),ts=tStar(m,p),tt=tStar(m,m.p),fw=m.id==='forensic';const pv=s.pred||0,mv=fw?-ts:ts,tv=fw?-tt:tt,mx=Math.max(pv,mv,tv)||1;
+   const bar=(lab,v,c)=>`<div><span>${lab}</span><i style="--c:${c};width:${Math.max(2,Math.min(100,v/mx*100))}%"></i><b>${m.id==='decay'?fmtI(v):fmt(v,1)}</b></div>`;
+   return`<p>${L(m.q)}</p><div class="eq">${tex(F.ans,1)}</div>
+   <p>${L(T('Senin bulduğun değerle','With the value you found'))} ${tex(psymT(m)+'='+pTex(m,p))}:</p>
+   <div class="big">${m.ansF(ts)}</div>
+   <div class="bars">${bar(L(T('Tahminin','Your guess')),pv,'var(--sunk)')}${bar(L(T('Senin modelin','Your model')),mv,'var(--hotk)')}${bar(L(T('Gerçek parametre','True parameter')),tv,'var(--coldk)')}</div>
+   <p class="mute">${L(T('Birim','Unit'))}: ${L(m.pun)}</p>
+   <p>${L(m.verdict(ts,t=>modelY(m,p,t)))}</p>
+   <p><b>${L(T('Grafik şekli','Graph shape'))}:</b> ${L(T('Tahminin','Your guess'))} “${s.shape?L(SH[s.shape]):'–'}”. ${s.shape===F.shape?L(T('Doğru!','Correct!')):L(T('Gerçekte','Actually'))+' “'+L(SH[F.shape])+'”.'} ${L(F.why)}</p>
+   <div><label class="fld" for="rf">${L(T('Tahminin ile model neden farklı? Bugün ne öğrendin?','Why did your guess differ from the model? What did you learn today?'))}</label><textarea id="rf" rows="3">${esc(s.refl)}</textarea></div>`},
+  bind:(m,s)=>{$('#rf').oninput=e=>{s.refl=e.target.value;save()}}},
+ {title:T('Daha ileri','Going further'),
+  html:(m,s)=>FUR[m.id].html(m,s)+`<div class="row"><button type="button" class="btn pri" id="goPG">${L(T('Bunu kendin kodla','Code it yourself'))}</button><button type="button" class="btn" id="rep">${L(T('Raporumu kopyala','Copy my report'))}</button></div><textarea id="repT" rows="8" readonly hidden aria-label="Rapor / Report"></textarea>`,
+  bind:(m,s,F,el)=>{FUR[m.id].bind&&FUR[m.id].bind(m,s,el);$('#goPG').onclick=()=>{loadTpl(m.tpl,m);$('#build').scrollIntoView({behavior:'smooth'})};$('#rep').onclick=()=>copyReport(m,s)}}
+];
+
+// ---------- going further ----------
+const FUR={
+ coffee:{html:()=>`<h3>${L(T('Süt problemi','The milk problem'))}</h3>
+  <p>${L(T('Kahvene buzdolabından 5 °C süt ekleyeceksin (karışımın %20’si). Amacın, 15. dakikada kahvenin olabildiğince soğuk olması. Sütü ne zaman eklemelisin?','You will add 5 °C milk from the fridge (20% of the mix). You want the coffee as cool as possible at minute 15. When should you pour the milk?'))}</p>
+  <label class="fld" for="mk">${L(T('Sütü ekleme anı','When you add the milk'))}: <b id="mkV"></b></label><input id="mk" type="range" min="0" max="15" step="0.5" value="0">
+  <p class="big" id="mkR"></p><p class="mute" id="mkD"></p><svg id="mkC" style="width:100%;height:190px" role="img" aria-label="T(t)"></svg>
+  <details><summary>${L(T('Neden böyle?','Why?'))}</summary><p>${L(T('Soğuma hızı farkla orantılı: kahve ne kadar sıcaksa o kadar hızlı ısı kaybeder. Sütü sona saklarsan kahve en sıcakken, yani en hızlı soğur; süt sonra sıcaklığı tek seferde düşürür.','The cooling rate is proportional to the difference: the hotter the coffee, the faster it loses heat. Keep the milk for the end and the coffee cools while it is hottest, so fastest; then the milk drops the temperature in one go.'))}</p></details>
+  <h3>${L(T('Merak et','Wonder'))}</h3><ul>
+  <li>${L(T('Termos bardakta k büyür mü, küçülür mü? Neden?','In a thermos cup, does k get larger or smaller? Why?'))}</li>
+  <li>${md(L(T(R`Oda ısınıyorsa, $T_a(t)=22+0{,}1t$, denklem $T'=-k\,(T-T_a(t))$ olur. Hâlâ lineer ve birinci mertebe: integrasyon çarpanıyla çözülür. Dene!`,R`If the room warms up, $T_a(t)=22+0.1t$, the equation becomes $T'=-k\,(T-T_a(t))$. Still linear and first order: solve it with an integrating factor. Try it!`)))}</li>
+  <li>${L(T('Modelin sınırı: buharlaşma ve fincanın kendisi de ısı alır; gerçekte k tam sabit değildir.','Model limit: evaporation and the cup itself also take heat; in reality k is not perfectly constant.'))}</li></ul>`,
+  bind:(m,s)=>{const k=s.p||m.p,A=m.A,cool=(T0,t)=>A+(T0-A)*Math.exp(-k*t),mix=T=>0.8*T+0.2*5,fin=ta=>cool(mix(cool(90,ta)),15-ta);
+   const upd=()=>{const ta=+$('#mk').value;$('#mkV').textContent=`${fmt(ta,1)} ${L(T('dk','min'))}`;$('#mkR').textContent=`${L(T('15. dakikada','At minute 15'))}: ${fmt(fin(ta),1)} °C`;
+    $('#mkD').textContent=`${L(T('Hemen eklersen','Pour at once'))}: ${fmt(fin(0),1)} °C · ${L(T('En sonda eklersen','Pour at the end'))}: ${fmt(fin(15),1)} °C`;
+    const pts=[];for(let i=0;i<=150;i++){const t=i/10;pts.push([t,t<ta?cool(90,t):cool(mix(cool(90,ta)),t-ta)])}
+    plot($('#mkC'),{x:[0,15],y:[30,92],lines:[{pts:pts.map(([t])=>[t,cool(90,t)]),c:'currentColor',w:1.5,o:.4,dash:'4 4'},{pts,c:'var(--hotk)',w:3}],v:[{x:ta,c:'var(--coldk)',lab:L(T('süt','milk'))}],xl:'t ('+L(T('dk','min'))+')',yl:'T (°C)'})};
+   $('#mk').oninput=upd;upd()}},
+ icecream:{html:(m,s)=>`<h3>${L(T('Deneyi uzat: model nerede bozuluyor?','Extend the experiment: where does the model break?'))}</h3>
+  <p>${L(T('Şimdiye kadar 12 dakika ölçtün. Deneyi 45 dakikaya uzat, ölçüm almaya devam et ve ölçümlerini modelinle karşılaştır.','So far you measured for 12 minutes. Extend the run to 45 minutes, keep taking readings and compare them with your model.'))}</p>
+  <button type="button" class="btn pri" id="ext">${s.ext?L(T('Deney 45 dakikaya uzatıldı: ▶ ve ölç','Extended to 45 minutes: press ▶ and measure')):L(T('Deneyi 45 dakikaya uzat','Extend to 45 minutes'))}</button>
+  <details><summary>${L(T('Ne oldu?','What happened?'))}</summary><p>${L(T('−4 °C civarında sıcaklık bir süre neredeyse sabit kalıyor. Dondurma erirken aldığı ısı sıcaklığı artırmaya değil, buzu eritmeye (gizli ısı) gidiyor. Newton yasası faz değişimini içermez; modeli parçalı yazmak ya da bir erime terimi eklemek gerekir.','Around −4 °C the temperature stays almost flat for a while. While the ice cream melts, the heat it takes in goes into melting the ice (latent heat), not into raising its temperature. Newton’s law has no phase change in it; you need a piecewise model or a melting term.'))}</p></details>
+  <h3>${L(T('Termal çanta','A cool bag'))}</h3>
+  <p>${L(T('Yalıtım k’yı küçültür. Eve 25 dakikalık yolun var. Dondurmanın −4 °C’ye ulaşmadan varması için k en fazla ne olmalı?','Insulation makes k smaller. You have a 25-minute walk home. How small must k be so the ice cream arrives before reaching −4 °C?'))}</p>
+  <label class="fld" for="ik">k = <b id="ikV"></b> 1/${L(T('dk','min'))}</label><input id="ik" type="range" min="0.005" max="0.06" step="0.001" value="${(s.p||m.p).toFixed(3)}"><p class="big" id="ikR"></p>`,
+  bind:(m,s)=>{$('#ext').onclick=()=>{s.ext=true;save();run=true;setPlay();render()};
+   const upd=()=>{const k=+$('#ik').value,t=Math.log((m.A-m.y0)/(m.A-m.melt))/k;$('#ikV').textContent=fmt(k,3);$('#ikR').textContent=`${fmt(t,1)} ${L(T('dk','min'))}: ${t>=25?L(T('eve sağlam varır','arrives intact')):L(T('yolda damlamaya başlar','starts dripping on the way'))}`};$('#ik').oninput=upd;upd()}},
+ forensic:{html:()=>`<h3>${L(T('Negatif zaman','Negative time'))}</h3>
+  <p>${L(T('Cevabın t < 0 çıktı. Denklem yalnızca ileri değil, geriye doğru da çalışır: aynı çözüm formülü hem geleceği hem geçmişi verir.','Your answer came out as t < 0. The equation runs backwards as well as forwards: the same solution gives both the future and the past.'))}</p>
+  <h3>${L(T('Küçük bir ölçüm hatası ne kadar önemli?','How much does a small measurement error matter?'))}</h3>
+  <p>${L(T('Ya oda sıcaklığı tam 20 °C değilse? Tₐ’yı değiştir: k, ilk ve son ölçümünden yeniden hesaplanır.','What if the room was not exactly 20 °C? Change Tₐ: k is recomputed from your first and last readings.'))}</p>
+  <label class="fld" for="fa">Tₐ = <b id="faV"></b> °C</label><input id="fa" type="range" min="16" max="24" step="0.5" value="20">
+  <p class="big" id="faR"></p><p class="mute" id="faD"></p>
+  <h3>${L(T('Modelin sınırı','Model limits'))}</h3>
+  <p>${L(T('Gerçekte ölümden sonra vücut sıcaklığı bir süre neredeyse sabit kalabilir (ölüm sonrası plato); vücut kütlesi, giysiler ve hava akımı da sonucu etkiler. Adli tıp uzmanları bu yüzden Henssge nomogramı gibi daha ayrıntılı yöntemler kullanır.','In reality body temperature can stay almost flat for a while after death (the post-mortem plateau), and body mass, clothing and air flow all matter. Forensic experts therefore use more detailed methods such as the Henssge nomogram.'))}</p>`,
+  bind:(m,s)=>{const a=s.meas[0]||{t:0,y:m.y0},b=s.meas[s.meas.length-1]||{t:3,y:trueY(m,3)};
+   const death=A=>{const k=-Math.log((b.y-A)/(a.y-A))/(b.t-a.t);return a.t-Math.log((37-A)/(a.y-A))/k};const base=death(20);
+   const upd=()=>{const A=+$('#fa').value,t=death(A);$('#faV').textContent=fmt(A,1);$('#faR').textContent=`${L(T('Ölüm saati','Time of death'))}: ${clock(t)}`;const dm=Math.round((t-base)*60);
+    $('#faD').textContent=`${L(T('Tₐ = 20 °C’ye göre fark','Shift relative to Tₐ = 20 °C'))}: ${dm>0?'+':''}${dm} ${L(T('dakika','minutes'))}`};$('#fa').oninput=upd;upd()}},
+ bacteria:{html:(m,s)=>`<h3>${L(T('Büyüme sonsuza kadar sürer mi?','Can growth go on forever?'))}</h3>
+  <p>${L(T('Petri kabındaki besin ve yer sınırlı. Gerçek popülasyonlar bir taşıma kapasitesine (K) yaklaşır: lojistik model.','Food and space in the dish are limited. Real populations level off at a carrying capacity (K): the logistic model.'))}</p>
+  <div class="eq">${tex(R`\frac{dP}{dt}=r\,P\left(1-\frac{P}{K}\right)`,1)}</div>
+  <label class="fld" for="bK">K = <b id="bKV"></b></label><input id="bK" type="range" min="5" max="8" step="0.1" value="6.5">
+  <label class="fld" for="bR">r = <b id="bRV"></b> 1/${L(T('sa','h'))}</label><input id="bR" type="range" min="0.3" max="3" step="0.01" value="${(s.p||m.p).toFixed(2)}">
+  <svg id="bC" style="width:100%;height:210px" role="img" aria-label="P(t)"></svg><p class="mute" id="bL"></p>
+  <ul><li>${L(T('Büyüme hızı en çok P = K/2 iken. Neden? (İpucu: rP(1 − P/K) ifadesinin P’ye göre türevini al.)','Growth is fastest at P = K/2. Why? (Hint: differentiate rP(1 − P/K) with respect to P.)'))}</li><li>${L(T('Aynı S eğrisi: bir videonun yayılması, yeni bir uygulamanın kullanıcı sayısı, salgın eğrileri.','The same S-curve: a video going viral, a new app’s users, epidemic curves.'))}</li></ul>
+  <h3>${L(T('İkiye katlanma ve 70 kuralı','Doubling and the rule of 70'))}</h3>
+  <p id="bD"></p>`,
+  bind:(m,s)=>{const upd=()=>{const K=10**+$('#bK').value,r=+$('#bR').value,P0=m.y0;$('#bKV').textContent=fmtI(K);$('#bRV').textContent=fmt(r,2);
+    const ex=[],lo=[];for(let i=0;i<=200;i++){const t=12*i/200;ex.push([t,P0*Math.exp(r*t)]);lo.push([t,K/(1+(K/P0-1)*Math.exp(-r*t))])}
+    plot($('#bC'),{x:[0,12],y:[P0*0.6,K*3],ylog:true,lines:[{pts:ex,c:'currentColor',w:1.5,o:.5,dash:'5 5'},{pts:lo,c:'var(--hotk)',w:3}],h:[{y:K,c:'var(--coldk)',lab:'K'}],xl:'t ('+L(T('sa','h'))+')',yl:'P (log)'});
+    $('#bL').textContent=L(T('Kesikli: üstel model · Düz: lojistik model','Dashed: exponential · Solid: logistic'));
+    $('#bD').textContent=L(T(`t₂ₓ = ln 2 / r ≈ 0,693 / r. Bu r ile bakteriler yaklaşık ${fmt(Math.LN2/r*60,0)} dakikada ikiye katlanıyor. Yılda %7 büyüyen bir birikim yaklaşık 70 / 7 = 10 yılda ikiye katlanır: bileşik faiz de aynı denklem, A′ = rA.`,`t₂ₓ = ln 2 / r ≈ 0.693 / r. With this r the bacteria double about every ${fmt(Math.LN2/r*60,0)} minutes. Savings growing 7% a year double in about 70 / 7 = 10 years: compound interest is the same equation, A′ = rA.`))};
+   $('#bK').oninput=upd;$('#bR').oninput=upd;upd()}},
+ decay:{html:()=>`<h3>${L(T('Hastanede yarı ömür','Half-life in the hospital'))}</h3>
+  <p>${L(T('Tıbbi görüntülemede kısa ömürlü izotoplar kullanılır. Bir izotop ve süre seç:','Medical imaging uses short-lived isotopes. Pick an isotope and a time:'))}</p>
+  <div class="row"><select id="iso" aria-label="İzotop / Isotope">${ISO.map((x,i)=>`<option value="${i}">${x[0]} (t½ ${L(x[2])})</option>`).join('')}</select><input id="isoT" type="number" min="0" step="any" value="24" aria-label="Süre / Time"><select id="isoU" aria-label="Birim / Unit"><option value="1">${L(T('saat','hours'))}</option><option value="24">${L(T('gün','days'))}</option><option value="8766">${L(T('yıl','years'))}</option></select></div>
+  <p class="big" id="isoR"></p><p class="mute" id="isoD"></p>
+  <h3>${L(T('Sınıf etkinliği: zarla bozunma','Class activity: decay with dice'))}</h3>
+  <p>${L(T('60 zar at. 6 gelenleri “bozunmuş” say ve masadan çıkar; kalanları yeniden at. Her atışta zarların yaklaşık 1/6’sı bozunur: N(n+1) ≈ (5/6)·N(n). Yarı ömür yaklaşık 3,8 atış. Sınıfın sonuçlarını bu laboratuvarın grafiğiyle karşılaştır.','Roll 60 dice. Count the sixes as “decayed” and remove them; roll the rest again. Each roll about 1/6 decay: N(n+1) ≈ (5/6)·N(n). The half-life is about 3.8 rolls. Compare the class results with this lab’s graph.'))}</p>
+  <h3>${L(T('Lineer cebir bağlantısı: bozunma zinciri','Linear algebra link: a decay chain'))}</h3>
+  <p>${md(L(T(R`A, B’ye; B de C’ye bozunuyorsa denklemler birbirine bağlanır. Bu bir matris sistemi, $\mathbf{x}'=M\mathbf{x}$. $M$’nin özdeğerleri $-\lambda_A$ ve $-\lambda_B$; çözüm bu iki üstelin bir karışımıdır.`,R`If A decays into B and B into C, the equations are coupled. This is a matrix system, $\mathbf{x}'=M\mathbf{x}$. The eigenvalues of $M$ are $-\lambda_A$ and $-\lambda_B$, and the solution is a mix of these two exponentials.`)))}</p>
+  <div class="eq">${tex(R`\begin{pmatrix}N_A\\N_B\end{pmatrix}'=\begin{pmatrix}-\lambda_A&0\\\lambda_A&-\lambda_B\end{pmatrix}\begin{pmatrix}N_A\\N_B\end{pmatrix}`,1)}</div>
+  <h3>${L(T('Modelin sınırı','Model limits'))}</h3>
+  <p>${L(T('Atmosferdeki C-14 oranı geçmişte sabit değildi. Gerçek radyokarbon tarihlendirmesinde ölçülen yaş, kalibrasyon eğrileriyle düzeltilir.','The share of C-14 in the atmosphere was not constant in the past. In real radiocarbon dating the measured age is corrected with calibration curves.'))}</p>`,
+  bind:()=>{const upd=()=>{const x=ISO[+$('#iso').value],t=(+$('#isoT').value||0)*+$('#isoU').value,n=t/x[1],f=0.5**n;
+   const pc=f*100,v=fmt(pc,pc>10?1:pc>=1?2:3);$('#isoR').textContent=`${L(T('Kalan','Left'))}: `+(pc>=0.1?(lang==='tr'?'%'+v:v+'%'):L(T('%0,1’den az','under 0.1%')));
+   $('#isoD').textContent=`${fmt(n,n<10?2:0)} ${L(T('yarı ömür geçti','half-lives have passed'))}`};['iso','isoT','isoU'].forEach(i=>$('#'+i).oninput=upd);upd()}}
+};
+const ISO=[['Tc-99m',6.01,T('6,0 saat','6.0 h')],['I-131',8.02*24,T('8,0 gün','8.0 days')],['Rn-222',3.82*24,T('3,8 gün','3.8 days')],['C-14',5730*8766,T('5 730 yıl','5,730 years')],['U-238',4.47e9*8766,T('4,5 milyar yıl','4.5 billion years')]];
+
+// ---------- steps: café ----------
+const LSTEPS=[
+ {title:T('Durum','The situation'),
+  html:()=>`<div class="story">${L(T('Kampüs kafesinde üç arkadaş hesabı ödedi. Fişlerde ürün fiyatları silinmiş; yalnızca adetler ve toplamlar okunuyor.','Three friends paid at the campus café. The item prices have faded from the receipts; only the quantities and totals are readable.'))}</div>
+  <div class="receipts">${CAFE.A.map((r,i)=>`<div class="rc"><b>${CAFE.who[i]}</b>${r.map((q,j)=>`${q} × ${L(CAFE.items[j])} … ? TL`).join('<br>')}<div class="tot">${L(T('Toplam','Total'))}: ${CAFE.b[i]} TL</div></div>`).join('')}</div>
+  <p class="mute">${L(T('Fiyatlar örnektir.','Prices are examples.'))}</p>
+  <p class="q">${L(T('Bir çay, bir simit ve bir tost kaç TL?','How much is one tea, one simit and one toastie?'))}</p>`},
+ {title:T('Tahmin et','Predict'),
+  html:(m,s)=>`<p>${L(T('Hesap yapmadan tahmin et: fişlere bak ve sezgini kullan.','Guess before calculating: look at the receipts and use your intuition.'))}</p>
+  <div class="row">${CAFE.items.map((it,j)=>`<label class="fld" for="lp${j}">${L(it)}<br><input type="number" id="lp${j}" min="0" step="any" value="${s.lp[j]??''}"> TL</label>`).join('')}</div>`,
+  bind:(m,s)=>{[0,1,2].forEach(j=>$('#lp'+j).oninput=e=>{const v=parseFloat(e.target.value);s.lp[j]=Number.isFinite(v)&&v>0?v:null;save()})},
+  can:(m,s)=>s.lp.every(v=>v>0)?true:T('Üç fiyatı da tahmin et.','Guess all three prices.')},
+ {title:T('Modeli kur','Build the model'),
+  html:(m,s)=>`<p>${md(L(T('Bilinmeyenler: $x$ = çay, $y$ = simit, $z$ = tost fiyatı. Her fiş bir lineer denklem: adet × fiyatların toplamı = fişin toplamı. Katsayıları ve toplamları genişletilmiş matrise yaz.','Unknowns: $x$ = tea, $y$ = simit, $z$ = toastie price. Each receipt is a linear equation: the sum of quantity × price equals the receipt total. Write the coefficients and totals into the augmented matrix.')))}</p>
+  <div class="mx"><span></span><b>x</b><b>y</b><b>z</b><span></span><b>${L(T('toplam','total'))}</b>
+  ${[0,1,2].map(i=>`<b style="color:${PC[i]}">${CAFE.who[i]}</b>${[0,1,2,3].map(j=>`${j===3?'<span class="bar"></span>':''}<input type="number" inputmode="numeric" id="m${i}${j}" value="${esc(s.M[i]?.[j]??'')}" aria-label="${CAFE.who[i]} ${['x','y','z',L(T('toplam','total'))][j]}">`).join('')}`).join('')}</div>
+  <div class="row"><button type="button" class="btn pri" id="mChk">${L(T('Kontrol et','Check'))}</button><button type="button" class="link" id="mHint">${L(T('İpucu','Hint'))}</button></div>
+  <p id="mFb" class="fb ${s.okM?'ok':''}">${s.okM?L(T('Doğru! Üç denklem, üç bilinmeyen:','Correct! Three equations, three unknowns:')):''}</p>
+  ${s.okM?`<div class="eq">${tex(R`\begin{cases}2x+y+z=155\\x+2y+z=160\\3x+y+2z=265\end{cases}\;\Longleftrightarrow\;\underbrace{\begin{bmatrix}2&1&1\\1&2&1\\3&1&2\end{bmatrix}}_{A}\begin{bmatrix}x\\y\\z\end{bmatrix}=\begin{bmatrix}155\\160\\265\end{bmatrix}`,1)}</div>`:''}`,
+  bind:(m,s)=>{for(let i=0;i<3;i++)for(let j=0;j<4;j++)$(`#m${i}${j}`).oninput=e=>{s.M[i][j]=e.target.value;e.target.classList.remove('bad');save()};
+   $('#mHint').onclick=()=>{const f=$('#mFb');f.className='fb';f.textContent=L(T('Ali 2 çay, 1 simit, 1 tost aldı ve 155 TL ödedi: 2x + 1y + 1z = 155. İlk satır: 2, 1, 1 | 155.','Ali bought 2 teas, 1 simit, 1 toastie and paid 155 TL: 2x + 1y + 1z = 155. First row: 2, 1, 1 | 155.'))};
+   $('#mChk').onclick=()=>{const M=M0();let bad=0;for(let i=0;i<3;i++)for(let j=0;j<4;j++){const el=$(`#m${i}${j}`),ok=+el.value===M[i][j]&&el.value!=='';el.classList.toggle('bad',!ok);if(!ok)bad++}
+    if(!bad){s.okM=true;save();render()}else{const f=$('#mFb');f.className='fb no';f.textContent=L(T(`${bad} hücre hatalı (kırmızı). Her satır bir fiş; sütunlar çay, simit, tost ve toplam.`,`${bad} cells are wrong (red). Each row is a receipt; the columns are tea, simit, toastie and total.`))}}},
+  can:(m,s)=>s.okM?true:T('Önce matrisi doğru doldur.','Fill in the matrix correctly first.')},
+ {title:T('Geometri: üç düzlem','Geometry: three planes'),
+  html:(m,s)=>`<p>${L(T('Üç bilinmeyenli her lineer denklem uzayda bir <b>düzlemdir</b>. Sahnedeki üç saydam düzlem senin üç fişin; çözüm, üçünün de geçtiği ortak nokta. Sahneyi döndür, düzlemleri tek tek aç kapa.','Every linear equation in three unknowns is a <b>plane</b> in space. The three transparent planes in the scene are your three receipts; the solution is the one point all three pass through. Rotate the scene and switch the planes on and off.'))}</p>
+  <div class="chk">${[0,1,2].map(i=>`<label><input type="checkbox" data-v="${i}" ${s.vis[i]?'checked':''}><i style="--c:${PC[i]}"></i>${CAFE.who[i]}</label>`).join('')}</div>
+  <p class="lbl">${L(T('Sadece Ali ile Bora’nın fişleri olsaydı çözüm kümesi ne olurdu?','With only Ali’s and Bora’s receipts, what would the solution set be?'))}</p>
+  <div class="opts">${GQ.map((o,i)=>`<button type="button" data-g="${i}" class="${s.g===i?(i===1?'ok':'no'):''}">${L(o[0])}</button>`).join('')}</div>
+  <p class="fb ${s.g==null?'':s.g===1?'ok':'no'}">${s.g==null?'':L(GQ[s.g][1])}</p>`,
+  bind:(m,s,F,el)=>{el.querySelectorAll('[data-v]').forEach(c=>c.onchange=()=>{s.vis[+c.dataset.v]=c.checked?1:0;save();scene3D()});el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{s.g=+b.dataset.g;save();render()})},
+  can:(m,s)=>s.g===1?true:T('Önce soruyu doğru cevapla.','Answer the question correctly first.')},
+ {title:T('Gauss eliminasyonu','Gaussian elimination'),
+  html:(m,s)=>{const n=s.op,o=OPS[n-1];return`<p>${L(T('Satır işlemleriyle matrisi adım adım sadeleştir. Her işlemden sonra sahneye bak: düzlemler dönüyor ama <b>ortak nokta hiç kıpırdamıyor</b>. Matris, sahnenin altında.','Simplify the matrix step by step with row operations. After each one, look at the scene: the planes turn but <b>the common point never moves</b>. The matrix is below the scene.'))}</p>
+   <p class="kick">${L(T('İşlem','Operation'))} ${n} / ${OPS.length}</p>
+   ${o?`<div class="eq">${tex(o.tx,1)}</div><p>${L(o.w)}</p>`:`<p class="mute">${L(T('Başlamak için “Sonraki işlem”e bas.','Press “Next operation” to begin.'))}</p>`}
+   <div class="row"><button type="button" class="btn" id="opB" ${n?'':'disabled'}>← ${L(T('Geri al','Undo'))}</button><button type="button" class="btn pri" id="opN" ${n>=OPS.length?'disabled':''}>${L(T('Sonraki işlem','Next operation'))} →</button></div>
+   ${n>=OPS.length?`<p class="fb ok">x = 20, y = 25, z = 90</p><details><summary>${L(T('Nokta neden hiç kıpırdamadı?','Why did the point never move?'))}</summary><p>${L(T('Her yeni satır, eski satırların bir kombinasyonu. (20, 25, 90) eski denklemleri sağlıyorsa onların toplamlarını ve katlarını da sağlar. Satır işlemleri çözüm kümesini korur.','Each new row is a combination of old rows. If (20, 25, 90) satisfies the old equations, it satisfies their sums and multiples too. Row operations preserve the solution set.'))}</p></details>`:''}`},
+  bind:(m,s)=>{$('#opN').onclick=()=>{if(s.op<OPS.length){s.op++;save();render()}};$('#opB').onclick=()=>{if(s.op>0){s.op--;save();render()}}},
+  can:(m,s)=>s.op>=OPS.length?true:T('Eliminasyonu bitir.','Finish the elimination.')},
+ {title:T('Cevap ve kontrol','Answer and check'),
+  html:(m,s)=>{const mx=Math.max(...CAFE.x,...s.lp.map(v=>v||0));return`<div class="receipts">${CAFE.items.map((it,j)=>`<div><p class="kick">${L(it)}</p><p class="big">${CAFE.x[j]} TL</p></div>`).join('')}</div>
+   <div class="bars">${CAFE.items.map((it,j)=>`<div><span>${L(it)}: ${L(T('tahminin','your guess'))}</span><i style="--c:var(--sunk);width:${Math.max(2,(s.lp[j]||0)/mx*100)}%"></i><b>${fmt(s.lp[j]||0,0)}</b></div><div><span>${L(it)}: ${L(T('gerçek','actual'))}</span><i style="--c:var(--coldk);width:${CAFE.x[j]/mx*100}%"></i><b>${CAFE.x[j]}</b></div>`).join('')}</div>
+   <p>${L(T('Kontrol: çözümü yerine koy, Ax = b sağlanıyor mu?','Check: substitute the solution. Does Ax = b hold?'))}</p>
+   <div class="eq">${tex(R`\begin{bmatrix}2&1&1\\1&2&1\\3&1&2\end{bmatrix}\begin{bmatrix}20\\25\\90\end{bmatrix}=\begin{bmatrix}40+25+90\\20+50+90\\60+25+180\end{bmatrix}=\begin{bmatrix}155\\160\\265\end{bmatrix}\;\checkmark`,1)}</div>
+   <div><label class="fld" for="rf">${L(T('Tahminin nerede şaştı? Bu yöntemi başka nerede kullanabilirsin?','Where was your guess off? Where else could you use this method?'))}</label><textarea id="rf" rows="3">${esc(s.refl)}</textarea></div>`},
+  bind:(m,s)=>{$('#rf').oninput=e=>{s.refl=e.target.value;save()}}},
+ {title:T('Daha ileri','Going further'),
+  html:(m,s)=>{const E=edM(s);return`<h3>${L(T('Fişleri sen değiştir','Change the receipts yourself'))}</h3>
+   <p>${L(T('Bir hazır durum seç ya da sayıları kendin yaz. Sahnedeki düzlemler ve sonuç anında değişir.','Pick a preset or type your own numbers. The planes and the result update instantly.'))}</p>
+   <div class="row">${PRE.map((p,i)=>`<button type="button" class="btn" data-pre="${i}">${L(p[0])}</button>`).join('')}</div>
+   <div class="mx"><span></span><b>x</b><b>y</b><b>z</b><span></span><b>${L(T('toplam','total'))}</b>
+   ${[0,1,2].map(i=>`<b style="color:${PC[i]}">${CAFE.who[i]}</b>${[0,1,2,3].map(j=>`${j===3?'<span class="bar"></span>':''}<input type="number" step="any" id="e${i}${j}" value="${E[i][j]}" aria-label="${CAFE.who[i]} ${['x','y','z','b'][j]}">`).join('')}`).join('')}</div>
+   <p id="edR" class="fb"></p><div class="eq" id="edX"></div>
+   <h3>${L(T('Determinant ne söyler?','What does the determinant tell you?'))}</h3>
+   <ul><li>${L(T('det(A) ≠ 0: üç düzlem tek bir noktada kesişir; tek çözüm.','det(A) ≠ 0: the three planes meet in one point; one solution.'))}</li><li>${L(T('det(A) = 0 ve fişler tutarlı: düzlemler bir doğruda buluşur; sonsuz çözüm. Bir fiş yeni bilgi vermiyor.','det(A) = 0 and consistent receipts: the planes share a line; infinitely many solutions. One receipt adds no new information.'))}</li><li>${L(T('det(A) = 0 ve fişler çelişkili: ortak nokta yok; çözüm yok.','det(A) = 0 and contradicting receipts: no common point; no solution.'))}</li></ul>
+   <div class="copyhd"><h3>${L(T('Kodla: Gauss eliminasyonu','Code it: Gaussian elimination'))}</h3><button type="button" class="btn" data-copy="gs">${L(T('Kopyala','Copy'))}</button></div><pre class="code" id="gs">${esc(GAUSS())}</pre>
+   <h3>${L(T('Diferansiyel denklemlerle bağlantı','Link to differential equations'))}</h3>
+   <p>${L(T('Aynı tür A matrisi x′ = Ax sistemlerinde de karşına çıkar: bozunma zinciri, yay–kütle, av–avcı. Orada matrisin özdeğerleri çözümün büyüyüp sönümleneceğini ya da salınacağını söyler. Aynı yöntem trafik akışında, beslenme planında ve elektrik devrelerinde (Kirchhoff) de kullanılır.','The same kind of matrix A shows up in systems x′ = Ax: decay chains, spring–mass, predator–prey. There its eigenvalues tell whether the solution grows, dies out or oscillates. The same method is used for traffic flow, diet planning and electric circuits (Kirchhoff).'))}</p>`},
+  bind:(m,s,F,el)=>{const upd=()=>{const a=analyze(edM(s)),r=$('#edR');
+    const txt={one:T('Tek çözüm: üç düzlem tek bir noktada kesişiyor.','One solution: the three planes meet in one point.'),line:T('Sonsuz çözüm: düzlemler ortak bir doğruda buluşuyor. Bir fiş ötekilerden türetilebiliyor.','Infinitely many solutions: the planes share a line. One receipt can be built from the others.'),plane:T('Sonsuz çözüm: üç denklem aynı düzlemi veriyor.','Infinitely many solutions: all three equations give the same plane.'),none:T('Çözüm yok: fişler çelişiyor, üç düzlemin ortak noktası yok.','No solution: the receipts contradict each other; the planes have no common point.'),all:T('Bütün katsayılar sıfır.','All coefficients are zero.')}[a.kind];
+    r.className='fb '+(a.kind==='one'?'ok':a.kind==='none'?'no':'');r.textContent=`det(A) = ${fmt(a.det,Number.isInteger(+a.det.toFixed(6))?0:2)}. ${L(txt)}`;
+    $('#edX').innerHTML=a.x?tex(R`x=\frac{\det A_x}{\det A}=\frac{${texN(a.dx[0],0)}}{${texN(a.det,0)}}=${texN(a.x[0],2)},\quad y=${texN(a.x[1],2)},\quad z=${texN(a.x[2],2)}`,1)+`<p class="mute">${L(T('Cramer kuralı: Aₓ, A’nın x sütununa b konmuş hâli.','Cramer’s rule: Aₓ is A with its x column replaced by b.'))}</p>`:'';
+    scene3D();drawMain()};
+   for(let i=0;i<3;i++)for(let j=0;j<4;j++)$(`#e${i}${j}`).oninput=e=>{s.ed=s.ed||M0();s.ed[i][j]=e.target.value===''?0:+e.target.value;save();upd()};
+   el.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{s.ed=PRE[+b.dataset.pre][1].map(r=>r.slice());save();render()});
+   bindCopy(el);upd()}}
+];
+const GAUSS=()=>`function gauss(M) {          // M = [A | b], ${L(T('n satır','n rows'))}
+  const n = M.length;
+  for (let i = 0; i < n; i++) {
+    let p = i;                 // ${L(T('pivot: sütundaki en büyük |değer|','pivot: largest |value| in the column'))}
+    for (let r = i + 1; r < n; r++)
+      if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r;
+    [M[i], M[p]] = [M[p], M[i]];
+    for (let r = 0; r < n; r++) if (r !== i) {
+      const c = M[r][i] / M[i][i];
+      for (let j = i; j <= n; j++) M[r][j] -= c * M[i][j];
+    }
+  }
+  return M.map((row, i) => row[n] / row[i]);
+}
+console.log(gauss([[2,1,1,155],[1,2,1,160],[3,1,2,265]]));
+// ${L(T('≈ [20, 25, 90]','≈ [20, 25, 90]'))}`;
+
+// ---------- render ----------
+const stepsOf=m=>m.fam==='lin'?LSTEPS:OSTEPS;
+function render(){const m=cur,s=ST[m.id],S=stepsOf(m);if(s.step>=S.length)s.step=0;const st=S[s.step],F=FAM[m.fam],el=$('#lesson');if(st.enter)st.enter(m,s);
+ el.innerHTML=`<ol class="prog">${S.map((x,i)=>`<li><button type="button" data-i="${i}" class="${i<s.max&&i!==s.step?'done':''}" ${i===s.step?'aria-current="step"':''} ${i>s.max?'disabled':''} title="${esc(L(x.title))}" aria-label="${i+1}. ${esc(L(x.title))}">${i+1}</button></li>`).join('')}</ol>
+ <p class="kick">${L(m.name)} · ${L(T('Adım','Step'))} ${s.step+1}/${S.length}</p><h2>${L(st.title)}</h2>${st.html(m,s,F)}
+ <div class="navrow"><button type="button" class="btn" id="prev" ${s.step?'':'disabled'}>← ${L(T('Geri','Back'))}</button><span id="navMsg"></span><button type="button" class="btn pri" id="next">${s.step<S.length-1?L(T('İleri','Next'))+' →':L(T('Sonraki modül','Next module'))+' →'}</button></div>
+ <details class="tn"><summary>${L(T('Öğretmen notu','Teacher note'))}</summary>${L(m.teach)}</details>`;
+ el.querySelectorAll('.prog button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+ $('#prev').onclick=()=>go(s.step-1);
+ $('#next').onclick=()=>{const c=st.can?st.can(m,s,F):true;if(c!==true){const n=$('#navMsg');n.textContent=L(c);n.className='fb no';return}if(s.step<S.length-1)go(s.step+1);else nextMod()};
+ st.bind&&st.bind(m,s,F,el);
+ controls();hud();drawMain();scene3D()}
+function go(i){const m=cur,s=ST[m.id],S=stepsOf(m);if(i<0||i>=S.length)return;s.max=Math.max(s.max,i);s.step=i;save();render();const el=$('#lesson');el.scrollTop=0;if(el.getBoundingClientRect().top<0)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function drawPat(m,s,F){const pr=pairs(m,s),svg=$('#pat');if(!svg)return;if(pr.length<2){svg.innerHTML='';return}
+ const xs=pr.map(p=>p.x),rs=pr.map(p=>p.r);let a=Math.min(0,...xs),b=Math.max(0,...xs),c=Math.min(0,...rs),d=Math.max(0,...rs);const px=(b-a)*0.1,py=(d-c)*0.12;a-=px;b+=px;c-=py;d+=py;
+ const sl=pr.reduce((u,p)=>u+p.x*p.r,0)/pr.reduce((u,p)=>u+p.x*p.x,0);
+ plot(svg,{x:[a,b],y:[c,d],lines:[{pts:[[a,sl*a],[b,sl*b]],c:'var(--coldk)',w:2,dash:'6 5'}],dots:[{pts:pr.map(p=>[p.x,p.r]),c:'var(--hotk)',r:6}],xl:F.xl,yl:F.yl})}
+
+// ---------- stage ----------
+function hud(){const m=cur,s=ST[m.id];$('#hudName').textContent=L(m.name);
+ if(m.fam==='lin'){$('#hudVal').textContent='Ax = b';$('#hudT').textContent=s.step>=3?L(T('Her denklem bir düzlem','Each equation is a plane')):L(T('Sürükle ve döndür','Drag to rotate'));return}
+ $('#hudVal').textContent=valF(m,trueY(m,s.t));$('#hudT').textContent='t = '+tF(m,s.t)+(m.id==='forensic'?` (+${fmt(s.t,2)} ${L(m.tu)})`:'')}
+function controls(){const m=cur,s=ST[m.id],lin=m.fam==='lin';['playBtn','measBtn','resetBtn','spd'].forEach(i=>$('#'+i).hidden=lin);
+ $('#opBtn').hidden=!(lin&&s.step===4);$('#opBtn').disabled=s.op>=OPS.length;$('#thermBtn').hidden=m.fam!=='newton';$('#thermBtn').setAttribute('aria-pressed',String(thermalOn));setPlay()}
+function setPlay(){const m=cur,s=ST[m.id];$('#playIco').setAttribute('d',run?'M4 3h4v14H4zM12 3h4v14h-4z':'M5 3l12 7-12 7z');const e=$('#ePlay');if(e)e.textContent=run?L(T('Durdur','Pause')):L(T('Deneyi başlat','Start'));
+ if(X.ok){const lin=m.fam==='lin';X.btns({play:{txt:lin?L(T('İşlem','Step'))+' ▸':run?'❚❚ '+L(T('Durdur','Pause')):'▶ '+L(T('Oynat','Play')),on:lin?s.step===4&&s.op<OPS.length:s.step>=2},meas:{txt:L(T('Ölç','Measure')),on:!lin&&s.step>=2},reset:{txt:'↺ '+L(T('Sıfırla','Reset')),on:!lin},next:{txt:L(T('Modül','Module'))+' ▸',on:true}})}}
+let msgT=0;function msg(o,ms=2800){const el=$('#hudMsg');el.textContent=L(o);el.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>el.classList.remove('on'),ms)}
+function togglePlay(){const m=cur,s=ST[m.id];if(m.fam==='lin'){if(s.step===4&&s.op<OPS.length){s.op++;save();render()}return}
+ if(s.step<2)return msg(T('Önce tahminini yap: deney 3. adımda başlıyor.','Make your prediction first: the experiment starts at step 3.'));
+ if(!run&&s.t>=tMax(m,s)-1e-9)s.t=0;run=!run;setPlay()}
+function resetSim(){const m=cur,s=ST[m.id];if(m.fam==='lin')return;s.t=0;run=false;setPlay();hud();drawMain();save()}
+function measure(){const m=cur,s=ST[m.id];if(m.fam==='lin')return;if(s.step<2)return msg(T('Önce tahminini yap, sonra ölç.','Make your prediction first, then measure.'));
+ const t=+s.t.toFixed(6);if(s.meas.some(q=>Math.abs(q.t-t)<1e-9))return msg(T('Bu anda zaten ölçüm aldın. Zamanı biraz ilerlet.','You already took a reading at this moment. Let time run a little.'));
+ let y=trueY(m,t);if(m.noise)y+=gauss()*m.noise;if(m.noiseRel)y*=1+gauss()*m.noiseRel;y=m.yd?Math.round(y*10)/10:Math.round(y);
+ s.meas.push({t,y});s.meas.sort((a,b)=>a.t-b.t);save();if(s.step===2)render();else drawMain();msg(T(`Ölçüm ${s.meas.length}: ${valF(m,y)}`,`Reading ${s.meas.length}: ${valF(m,y)}`),1400)}
+function autoMeas(m,s){const tm=tMax(m,s);for(let i=0;i<6;i++){const t=+(tm*i/5).toFixed(6);if(s.meas.some(q=>Math.abs(q.t-t)<1e-9))continue;let y=trueY(m,t);if(m.noise)y+=gauss()*m.noise;if(m.noiseRel)y*=1+gauss()*m.noiseRel;s.meas.push({t,y:m.yd?Math.round(y*10)/10:Math.round(y)})}s.meas.sort((a,b)=>a.t-b.t);s.t=tm;run=false;save();render()}
+function nextMod(){const i=MODS.indexOf(cur);selectMod(MODS[(i+1)%MODS.length].id)}
+function selectMod(id){const m=MODS.find(x=>x.id===id);if(!m)return;run=false;cur=m;$$('#tabs button').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.m===id));if(b.dataset.m===id){const n=$('#tabs');n.scrollTo({left:Math.max(0,b.offsetLeft-n.offsetLeft-16),behavior:'smooth'})}});try{history.replaceState(null,'','#'+id)}catch(e){}if(X.linReset&&m.fam==='lin')X.linReset();render()}
+function linMat(s){if(s.step<2)return`<p>${L(T('Matris, modeli kurduğunda burada görünecek.','The matrix appears here once you build the model.'))}</p>`;
+ if(s.step===2)return s.okM?tex(mtx(M0(),PCB),1):tex(R`\left[\begin{array}{rrr|r}?&?&?&?\\?&?&?&?\\?&?&?&?\end{array}\right]`,1);
+ if(s.step===4){const{M,perm}=matAt(s.op),o=OPS[s.op-1];return tex(mtx(M,perm.map(p=>PCB[p]),o&&o.k!=='sw'?o.i:-1),1)+`<p>${o?tex(o.tx):L(T('Başlangıç matrisi','Starting matrix'))}</p>`}
+ if(s.step===6){const a=analyze(edM(s));return tex(mtx(a.M,PCB),1)+`<p>det(A) = ${fmt(a.det,Number.isInteger(+a.det.toFixed(6))?0:2)}</p>`}
+ return tex(mtx(M0(),PCB),1)+(s.step===5?`<p>x = 20 · y = 25 · z = 90</p>`:'')}
+function drawMain(){const m=cur,s=ST[m.id],ch=$('#chart'),mt=$('#mat');
+ if(m.fam==='lin'){ch.style.display='none';mt.hidden=false;$('#logWrap').hidden=true;$('#chartTitle').textContent=L(T('Genişletilmiş matris [A | b]','Augmented matrix [A | b]'));mt.innerHTML=linMat(s);
+  if(X.ok){let rows=M0(),cols=PCB;if(s.step===4){const q=matAt(s.op);rows=q.M;cols=q.perm.map(p=>PCB[p])}if(s.step===6)rows=edM(s);X.board({cols,title:L(m.name),sub:s.step>=3?L(T('Her satır bir düzlem','Each row is a plane')):L(T('Fişler: Ali, Bora, Ece','Receipts: Ali, Bora, Ece')),mat:s.step>=2&&(s.okM||s.step>2)?rows.map(rowTxt):CAFE.A.map((r,i)=>`${CAFE.who[i]}: ${CAFE.b[i]} TL`),foot:s.step===4?`${L(T('İşlem','Operation'))} ${s.op}/${OPS.length}`:''})}return}
+ ch.style.display='';mt.hidden=true;$('#logWrap').hidden=!m.log;
+ $('#chartTitle').textContent=`${m.sym}(t): ${L(T('sensör kaydı (çizgi), ölçümlerin (nokta)','sensor trace (line), your readings (dots)'))}${s.p!=null&&s.step>=5?L(T(', model (kesikli)',', model (dashed)')):''}`;
+ const D=chartData(m,s);plot(ch,D);
+ if(X.ok)X.board({title:L(m.name),sub:`${valF(m,trueY(m,s.t))}   t = ${tF(m,s.t)}`,x:D.x,y:D.y,log:D.ylog,trace:D.tr,model:D.mod,meas:D.ms,target:m.yT,xl:D.xl,yl:D.yl})}
+function scene3D(){if(!X.ok)return;const m=cur,s=ST[m.id];X.show(m.scene);X.thermal(thermalOn);
+ if(m.fam==='lin'){const o=M0();if(s.step<3)X.lin([null,null,null],{});else if(s.step===4){const{M,perm}=matAt(s.op),rows=[];M.forEach((r,i)=>rows[perm[i]]=r);X.lin(rows,{point:CAFE.x})}
+  else if(s.step===6){const a=analyze(edM(s));X.lin(a.M,{point:a.x,line:a.kind==='line'})}
+  else X.lin(o,{point:CAFE.x,vis:s.step===3?s.vis:null,line:s.step===3&&s.g===1,lineRows:[o[0],o[1]]})}
+ setPlay()}
+let lastDraw=0;
+const E={tick(dt){const m=cur;if(m.fam==='lin'||!run)return;const s=ST[m.id],tm=tMax(m,s);s.t=Math.min(tm,s.t+dt*m.speed*spd);if(s.t>=tm){run=false;setPlay();save()}hud();const now=performance.now();if(now-lastDraw>140||!run){lastDraw=now;drawMain()}},
+ feed(fn,dt){const m=cur,s=ST[m.id];fn(m,s,m.fam==='lin'?0:trueY(m,s.t),dt)},
+ press(k){if(k==='play')togglePlay();else if(k==='meas')measure();else if(k==='reset')resetSim();else if(k==='next')nextMod()}};
+
+// ---------- report & copy ----------
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);return true}catch(e){return false}}
+function copyReport(m,s){const F=FAM[m.fam],p=s.p??bestP(m,s),ts=tStar(m,p);
+ const lines=[`DiffEq XR Lab: ${L(m.name)}`,`${L(T('Soru','Question'))}: ${L(m.q)}`,`${L(T('Tahminim','My prediction'))}: ${s.pred??'–'} ${L(m.pun)}; ${L(T('grafik','graph'))}: ${s.shape?L(SH[s.shape]):'–'}`,s.why?`${L(T('Gerekçem','My reasoning'))}: ${s.why}`:'',`${L(T('Ölçümlerim','My readings'))}: ${s.meas.map(q=>`(${tF(m,q.t)}; ${valF(m,q.y)})`).join(' ')}`,`${L(T('Bulduğum parametre','Parameter I found'))}: ${psym(m)} = ${pStr(m,p)} ${L(m.pu)}`,`${L(T('Cevap','Answer'))}: ${m.ansF(ts)}`,s.refl?`${L(T('Düşüncelerim','My reflection'))}: ${s.refl}`:''].filter(Boolean).join('\n');
+ const ta=$('#repT');ta.hidden=false;ta.value=lines;ta.select();copyText(lines).then(ok=>{$('#rep').textContent=ok?L(T('Kopyalandı','Copied')):L(T('Metni seçip kopyala','Select the text and copy'))})}
+function bindCopy(root){root.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const el=document.getElementById(b.dataset.copy);const ok=await copyText(el.textContent);if(!ok){const r=document.createRange();r.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const o=b.textContent;b.textContent=ok?L(T('Kopyalandı','Copied')):L(T('Seçildi: Ctrl+C','Selected: Ctrl+C'));setTimeout(()=>b.textContent=o,1600)})}
+
+// ---------- playground ----------
+const TPL={
+ newton:{n:T('Newton soğuma','Newton cooling'),c:m=>{const k=m&&m.fam==='newton'?m:MODS[0];return{h:+(k.tMax*1.5/30).toFixed(3),code:`// ${L(T('Newton soğuma yasası','Newton’s law of cooling'))}: T' = -k (T - Ta)
+const p = { k: ${k.p}, Ta: ${k.A} };
+const y0 = ${k.y0};        // ${L(T('başlangıç sıcaklığı','initial temperature'))} (°C)
+const tEnd = ${k.tMax*1.5};      // ${L(k.tu)}
+function f(t, T) {
+  return -p.k * (T - p.Ta);
+}`}}},
+ logistic:{n:T('Lojistik büyüme','Logistic growth'),c:()=>({h:0.25,code:`// ${L(T('Lojistik büyüme','Logistic growth'))}: P' = r P (1 - P/K)
+const p = { r: 1.386, K: 2e6 };
+const y0 = 1000;    // ${L(T('bakteri/g','bacteria/g'))}
+const tEnd = 12;    // ${L(T('saat','hours'))}
+function f(t, P) {
+  return p.r * P * (1 - P / p.K);
+}`})},
+ drug:{n:T('İlaç infüzyonu','Drug infusion'),c:()=>({h:0.5,code:`// ${L(T('Damar yolundan ilaç','IV drug'))}: C' = R - k C
+// ${L(T('R: giriş hızı, k: vücudun atma hızı. Serum 12. saatte kapanıyor.','R: infusion rate, k: clearance. The drip stops at hour 12.'))}
+const p = { R: 2, k: 0.25 };   // mg/L/${L(T('sa','h'))}, 1/${L(T('sa','h'))}
+const y0 = 0;
+const tEnd = 24;
+function f(t, C) {
+  const inflow = t < 12 ? p.R : 0;
+  return inflow - p.k * C;
+}`})},
+ rc:{n:T('Kondansatör şarjı','Capacitor charging'),c:()=>({h:0.5,code:`// ${L(T('Kondansatör şarjı (telefon şarjı da benzer bir eğri çizer)','Capacitor charging (a phone charge curve looks similar)'))}
+// V' = (Vs - V) / (R C)
+const p = { Vs: 5, RC: 2 };
+const y0 = 0;
+const tEnd = 12;
+function f(t, V) {
+  return (p.Vs - V) / p.RC;
+}`})},
+ lv:{n:T('Av–avcı','Predator–prey'),c:()=>({h:0.05,code:`// ${L(T('Av–avcı (Lotka–Volterra), iki denklemli sistem','Predator–prey (Lotka–Volterra), a system of two equations'))}
+const labels = ['${L(T('tavşan','rabbits'))}', '${L(T('tilki','foxes'))}'];
+const p = { a: 1.1, b: 0.4, c: 0.4, d: 0.1 };
+const y0 = [10, 10];
+const tEnd = 40;
+function f(t, [x, y]) {
+  return [p.a * x - p.b * x * y, p.d * x * y - p.c * y];
+}`})},
+ sir:{n:T('Salgın / söylenti (SIR)','Epidemic / rumour (SIR)'),c:()=>({h:1,code:`// SIR: S' = -βSI, I' = βSI - γI, R' = γI
+const labels = ['S', 'I', 'R'];
+const p = { beta: 0.3, gamma: 0.1 };
+const y0 = [0.99, 0.01, 0];
+const tEnd = 160;
+function f(t, [S, I, R]) {
+  return [-p.beta * S * I, p.beta * S * I - p.gamma * I, p.gamma * I];
+}`})},
+ spring:{n:T('Yay–kütle','Spring–mass'),c:()=>({h:0.05,code:`// ${L(T('Yay–kütle–sönüm','Spring–mass–damper'))}: x'' + c x' + w² x = 0
+// ${L(T('Sistem olarak: [x, v]\' = A [x, v]. A’nın özdeğerleri salınımı belirler.','As a system: [x, v]\' = A [x, v]. The eigenvalues of A decide the oscillation.'))}
+const labels = ['x', 'v'];
+const p = { c: 0.3, w: 2 };
+const y0 = [1, 0];
+const tEnd = 20;
+function f(t, [x, v]) {
+  return [v, -p.c * v - p.w ** 2 * x];
+}`})},
+ chain:{n:T('Bozunma zinciri','Decay chain'),c:()=>({h:0.5,code:`// ${L(T('Bozunma zinciri','Decay chain'))}: A → B → C
+const labels = ['A', 'B', 'C'];
+const p = { la: 0.5, lb: 0.2 };   // 1/${L(T('saat','hour'))}
+const y0 = [100, 0, 0];
+const tEnd = 30;
+function f(t, [A, B, C]) {
+  return [-p.la * A, p.la * A - p.lb * B, p.lb * B];
+}`})}
+};
+const add=(a,b,c)=>a.map((v,i)=>v+c*b[i]);
+const stepM=(mt,F,t,y,h)=>{if(mt==='euler')return add(y,F(t,y),h);const k1=F(t,y),k2=F(t+h/2,add(y,k1,h/2)),k3=F(t+h/2,add(y,k2,h/2)),k4=F(t+h,add(y,k3,h));return y.map((v,i)=>v+h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))};
+function loadTpl(k,m){const t=TPL[k].c(m);$('#tpl').value=k;$('#code').value=t.code;$('#hh').value=t.h;runPG()}
+function runPG(){const er=$('#pgErr');er.textContent='';let o;
+ try{o=new Function(`"use strict";\n${$('#code').value}\n;return {f:typeof f==='function'?f:null,y0:typeof y0==='undefined'?undefined:y0,tEnd:typeof tEnd==='undefined'?10:tEnd,labels:typeof labels==='undefined'?null:labels};`)()}catch(e){er.textContent=L(T('Kod hatası: ','Code error: '))+e.message;return}
+ if(!o.f){er.textContent=L(T('f(t, y) fonksiyonu bulunamadı.','No f(t, y) function found.'));return}
+ const vec=Array.isArray(o.y0),y=(vec?o.y0:[o.y0]).map(Number);if(!y.length||y.some(v=>!Number.isFinite(v))){er.textContent=L(T('y0 bir sayı ya da sayı dizisi olmalı.','y0 must be a number or an array of numbers.'));return}
+ const F=(t,v)=>{const r=vec?o.f(t,v.slice()):o.f(t,v[0]);const a=vec?r:[r];if(!Array.isArray(a)||a.length!==v.length)throw new Error(L(T('f, y ile aynı uzunlukta bir sonuç döndürmeli.','f must return a result of the same length as y.')));return a.map(Number)};
+ const h=+$('#hh').value,tE=+o.tEnd;if(!(h>0)||!(tE>0)){er.textContent=L(T('h ve tEnd pozitif olmalı.','h and tEnd must be positive.'));return}
+ const n=Math.ceil(tE/h-1e-9);if(n>50000){er.textContent=L(T('Çok fazla adım: h’yi büyüt ya da tEnd’i küçült.','Too many steps: increase h or reduce tEnd.'));return}
+ const ms=$('#meth').value==='both'?['euler','rk4']:[$('#meth').value],res={};
+ try{ms.forEach(mt=>{let v=y.slice(),t=0;const out=[[0,v.slice()]];for(let i=0;i<n;i++){const hh=Math.min(h,tE-t);v=stepM(mt,F,t,v,hh);t+=hh;if(v.some(q=>!Number.isFinite(q)))throw new Error(L(T('Çözüm sonsuza kaçtı; h’yi küçült.','The solution blew up; make h smaller.')));out.push([t,v.slice()])}res[mt]=out})}catch(e){er.textContent=e.message;return}
+ const labs=o.labels||(vec?y.map((_,i)=>'y'+(i+1)):['y']),cols=['var(--hotk)','var(--coldk)','var(--sunk)','#2a9d5c'];
+ const lines=[];let lo=Infinity,hi=-Infinity;ms.forEach(mt=>{const out=res[mt],step=Math.max(1,Math.floor(out.length/800));y.forEach((_,j)=>{const pts=out.filter((_,i)=>i%step===0||i===out.length-1).map(([t,v])=>[t,v[j]]);pts.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});lines.push({pts,c:cols[j%4],w:ms.length>1&&mt==='euler'?2:3,dash:ms.length>1&&mt==='euler'?'6 5':null,o:ms.length>1&&mt==='euler'?.8:1})})});
+ const pad=(hi-lo)*0.08||1;plot($('#pgChart'),{x:[0,tE],y:[lo-pad,hi+pad],lines,xl:'t',yl:vec?'y':'y(t)'});
+ $('#pgLeg').innerHTML=labs.map((l,j)=>`<span><i style="--c:${cols[j%4]}"></i>${esc(l)}</span>`).join('')+(ms.length>1?`<span class="mute">${L(T('kesikli: Euler · düz: RK4','dashed: Euler · solid: RK4'))}</span>`:'');
+ const last=res[ms[ms.length-1]].slice(-1)[0][1];let out=`t = ${fmt(tE,2)}: `+labs.map((l,j)=>`${l} = ${fmt(last[j],3)}`).join(', ');
+ if(ms.length>1){const e=res.euler.slice(-1)[0][1],r=res.rk4.slice(-1)[0][1],d=Math.max(...e.map((v,j)=>Math.abs(v-r[j])));out+=`. ${L(T('Euler ile RK4 arasındaki fark','Euler vs RK4 difference'))}: ${fmt(d,4)}. ${L(T('h’yi yarıya indir: fark ne kadar küçülüyor?','Halve h: how much smaller does the gap get?'))}`}
+ $('#pgOut').textContent=out}
+
+// ---------- static texts ----------
+const SNIP1=()=>`<!DOCTYPE html>
+<html><body>
+<h3>Newton: T' = -k (T - Ta)</h3>
+k: <input id="k" type="range" min="0.01" max="0.2" step="0.005" value="0.05">
+<canvas id="c" width="600" height="300"></canvas>
+<script>
+const c = document.getElementById('c').getContext('2d');
+function draw() {
+  const k = +document.getElementById('k').value, Ta = 22, h = 0.5;
+  let T = 90;                          // ${L(T('başlangıç sıcaklığı','initial temperature'))}
+  c.clearRect(0, 0, 600, 300);
+  c.beginPath();
+  for (let t = 0; t <= 60; t += h) {   // Euler: T(t+h) ≈ T(t) + h·T'(t)
+    c.lineTo(t * 10, 300 - T * 3);
+    T += h * (-k * (T - Ta));
+  }
+  c.stroke();
+}
+document.getElementById('k').oninput = draw;
+draw();
+<\/script>
+</body></html>`;
+const SNIP2=()=>`// ${L(T('Three.js sahnende WebXR’ı aç','Turn on WebXR in your Three.js scene'))}
+renderer.xr.enabled = true;
+
+button.onclick = async () => {
+  const session = await navigator.xr.requestSession(
+    'immersive-vr', { optionalFeatures: ['local-floor'] });
+  renderer.xr.setReferenceSpaceType('local-floor');
+  await renderer.xr.setSession(session);
+};
+
+// ${L(T('Döngü: her karede modeli bir adım ilerlet, sonra çiz','Loop: advance the model one step each frame, then draw'))}
+renderer.setAnimationLoop(() => {
+  T += h * (-k * (T - Ta));            // Euler
+  liquid.material.color.setHSL(0.66 - (T - 20) / 120, 1, 0.5);
+  renderer.render(scene, camera);
+});`;
+function renderStatic(){$('#snip1').textContent=SNIP1();$('#snip2').textContent=SNIP2();
+ $('#ideas').innerHTML=IDEAS.map(([t,d,e])=>`<div><b>${L(t)}</b><span>${L(d)}</span><div class="eq">${tex(e)}</div></div>`).join('');
+ $('#fe').innerHTML=FE.map(([n,st,d])=>`<div><i>${n}</i><b>${L(T('Adım','Step'))} ${st}: ${L(d)}</b></div>`).join('');
+ const v=$('#tpl').value||'newton';$('#tpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<option value="${k}">${L(t.n)}</option>`).join('');$('#tpl').value=v;
+ $('#view').dataset.msg=L(T('3B sahne yüklenemedi; adımlar ve grafikler yine de çalışır.','The 3D scene could not load; the steps and charts still work.'))}
+function setLang(l){lang=l;document.documentElement.lang=l;$$('[data-en]').forEach(el=>{if(el.dataset.tr==null)el.dataset.tr=el.innerHTML;el.innerHTML=l==='en'?el.dataset.en:el.dataset.tr});
+ $('#lang-tr').setAttribute('aria-pressed',String(l==='tr'));$('#lang-en').setAttribute('aria-pressed',String(l==='en'));renderStatic();render();loadTpl($('#tpl').value||'newton');save()}
+
+// ---------- boot ----------
+function start(data){if(data&&data.st)loadState(data);
+ $$('#tabs button').forEach(b=>b.onclick=()=>selectMod(b.dataset.m));
+ $('#lang-tr').onclick=()=>setLang('tr');$('#lang-en').onclick=()=>setLang('en');
+ $('#playBtn').onclick=togglePlay;$('#measBtn').onclick=measure;$('#resetBtn').onclick=resetSim;$('#spd').onchange=e=>spd=+e.target.value;$('#opBtn').onclick=togglePlay;
+ $('#thermBtn').onclick=()=>{thermalOn=!thermalOn;controls();scene3D()};
+ $('#logY').onchange=drawMain;
+ $('#vrBtn').onclick=async()=>{if(!X.ok)return msg(T('3B sahne yüklenemedi.','The 3D scene could not load.'));const r=await X.enterVR();
+  if(r==='none')msg(T('Bu cihazda VR bulunamadı. Sayfayı bir VR gözlüğün tarayıcısında aç (ör. Meta Quest Browser). 3B görünüm burada da çalışır: sürükle ve döndür.','No VR device found. Open the page in a headset’s browser (e.g. Meta Quest Browser). The 3D view works here too: drag to rotate.'),6500);
+  else if(r==='blocked')msg(T('Tarayıcı bu çerçevede VR’ye izin vermedi. Dosyayı https bir adreste aç (Öğretmen bölümüne bak).','The browser blocked VR in this frame. Open the file from an https address (see the teacher section).'),6500)};
+ $('#tpl').onchange=e=>loadTpl(e.target.value);$('#runBtn').onclick=runPG;$('#meth').onchange=runPG;
+ $('#code').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runPG()}});
+ bindCopy(document);
+ init3D(E);
+ if(!X.ok){let l=performance.now();const loop=n=>{E.tick(Math.min(0.1,(n-l)/1000));l=n;requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+ const pick=()=>{const h=location.hash.slice(1);return MODS.some(m=>m.id===h)?h:null};
+ window.addEventListener('hashchange',()=>{const h=pick();if(h&&h!==cur.id)selectMod(h)});
+ const ro=new ResizeObserver(()=>{drawMain();runPGplot()});ro.observe($('#chart'));ro.observe($('#pgChart'));
+ setLang(lang);const h=pick();if(h)selectMod(h);else selectMod('coffee');
+ window.claude?.hot?.snapshot?.(()=>({v:1,lang,st:ST}))}
+let pgW=0;function runPGplot(){const w=$('#pgChart').clientWidth;if(w&&w!==pgW){pgW=w;runPG()}}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+})();
+</script>
+</body>
+</html>
